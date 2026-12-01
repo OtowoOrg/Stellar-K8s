@@ -68,7 +68,7 @@ jobs:
       # ── Create kind cluster (AC #2) ───────────────────────────────────────
       - name: Install kind
         if: steps.scope.outputs.run == 'true'
-        uses: helm/kind-action@v1.15.1
+        uses: helm/kind-action@v1.15.2
         with:
           install_only: true
 

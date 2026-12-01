@@ -5733,7 +5733,7 @@ dependencies = [
  "serde_json",
  "serde_json_diff",
  "serde_yaml",
- "sha2 0.10.9",
+ "sha2 0.11.1",
  "sqlx",
  "stellar-wasm-cache",
  "tar",

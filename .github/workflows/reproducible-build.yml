@@ -85,7 +85,7 @@ jobs:
           set -euo pipefail
           scripts/reproducible-build.sh --output-dir build-out --pipeline release-pipeline
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: build-release
           path: build-out/
@@ -113,7 +113,7 @@ jobs:
           set -euo pipefail
           scripts/reproducible-build.sh --output-dir build-out --pipeline independent-rebuild
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: build-rebuild
           path: build-out/
@@ -137,12 +137,12 @@ jobs:
       - name: Build the verifier
         run: cargo build --release --locked --bin verify-reproducible-build
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: build-release
           path: build-release
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: build-rebuild
           path: build-rebuild
@@ -170,7 +170,7 @@ jobs:
 
       - name: Upload the audit record
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reproducibility-audit
           path: release-audit/

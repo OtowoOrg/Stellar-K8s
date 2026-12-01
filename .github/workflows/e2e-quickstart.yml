@@ -72,7 +72,7 @@ jobs:
 
       # ── Tool installs ────────────────────────────────────────────────────
       - name: Install kind
-        uses: helm/kind-action@v1.15.1
+        uses: helm/kind-action@v1.15.2
         with:
           install_only: true
           version: "v0.23.0"

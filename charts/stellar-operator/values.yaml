@@ -456,9 +456,6 @@ otel:
   enabled: false
   # Resource service.name used by the unified observability contract (#1481).
   serviceName: stellar-operator
-  # Optional parent-based ratio injected as OTEL_TRACES_SAMPLER_ARG.
-  samplingRatio: ""
-
   # OTLP gRPC endpoint for the operator to send spans to.
   # Typically points to the in-cluster OTel Collector service.
   # Example: "http://stellar-operator-otel-collector:4317"

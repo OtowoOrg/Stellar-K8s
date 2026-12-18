@@ -147,7 +147,8 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "| Check | Result |" >> $GITHUB_STEP_SUMMARY
           echo "|---|---|" >> $GITHUB_STEP_SUMMARY
-          echo "| Dependency Audit (cargo-audit + deny) | ${{ needs.dependency-audit.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Dependency Audit (cargo-audit + deny) |" \
+            "${{ needs.dependency-audit.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Trivy Container & FS Scan | ${{ needs.trivy-scan.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Helm Chart Security Lint  | ${{ needs.helm-security.result }} |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY

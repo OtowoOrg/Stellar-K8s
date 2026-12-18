@@ -46,13 +46,13 @@ spec:
                     stellar.io/network: mainnet
                 dataplaneConfig:
                   description: >
-                    Complete bundled dataplane configuration (ConfigMap data, secrets, 
+                    Complete bundled dataplane configuration (ConfigMap data, secrets,
                     routing tables, peer list, etc.). Content-addressed by Merkle root.
                   type: object
                   x-kubernetes-preserve-unknown-fields: true
                 merkleRoot:
                   description: >
-                    SHA-256 hash of (dataplaneConfig | sorted). Serves as content 
+                    SHA-256 hash of (dataplaneConfig | sorted). Serves as content
                     address for caching and verification.
                   type: string
                   minLength: 64
@@ -61,7 +61,7 @@ spec:
                 deltaFrom:
                   description: >
                     Optional reference to a prior snapshot. If set, dataplaneConfig
-                    contains only changed fields (delta). Reduces bandwidth for 
+                    contains only changed fields (delta). Reduces bandwidth for
                     large configs (e.g., 10k+ objects).
                   type: object
                   properties:
@@ -80,7 +80,7 @@ spec:
                       format: date-time
                 signature:
                   description: >
-                    ECDSA signature (base64-encoded) over (merkleRoot). 
+                    ECDSA signature (base64-encoded) over (merkleRoot).
                     Agents verify this signature before atomic swap.
                   type: string
                   pattern: '^[A-Za-z0-9+/=]+$'
@@ -155,7 +155,7 @@ spec:
                         type: string
                       status:
                         type: string
-                        enum: [True, False, Unknown]
+                        enum: ["True", "False", "Unknown"]
                       reason:
                         type: string
                       message:

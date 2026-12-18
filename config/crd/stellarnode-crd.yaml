@@ -305,7 +305,9 @@ spec:
                 nullable: true
                 type: string
               cveHandling:
-                description: CVE handling configuration for automated patching Enables scanning for vulnerabilities and automatic rollout of patched versions
+                description: >-
+                  CVE handling configuration for automated patching Enables scanning for vulnerabilities and automatic
+                  rollout of patched versions
                 nullable: true
                 properties:
                   canaryPassRateThreshold:
@@ -355,7 +357,9 @@ spec:
                 - secretKeyRef
                 type: object
               dbMaintenanceConfig:
-                description: Database maintenance configuration for automated vacuum and reindexing Enables periodic maintenance windows for performance optimization
+                description: >-
+                  Database maintenance configuration for automated vacuum and reindexing Enables periodic maintenance
+                  windows for performance optimization
                 nullable: true
                 properties:
                   autoReindex:
@@ -370,7 +374,9 @@ spec:
                     type: integer
                   enableLedgerPruning:
                     default: false
-                    description: Prune old ledgers (history_ledgers and dependent history tables) during maintenance. Disabled by default because pruning is destructive.
+                    description: >-
+                      Prune old ledgers (history_ledgers and dependent history tables) during maintenance. Disabled by
+                      default because pruning is destructive.
                     type: boolean
                   enabled:
                     default: true
@@ -378,7 +384,9 @@ spec:
                     type: boolean
                   pruningRetentionDays:
                     default: 30
-                    description: Retention period for pruned ledgers in days (default: 30). Only used when enableLedgerPruning is true.
+                    description: >-
+                      Retention period for pruned ledgers in days (default: 30). Only used
+                      when enableLedgerPruning is true.
                     format: uint32
                     minimum: 0.0
                     type: integer
@@ -387,20 +395,27 @@ spec:
                     description: Coordination with read-pool for zero-downtime
                     type: boolean
                   schedule:
-                    description: 'Optional cron expression (6 fields with seconds, e.g., "0 0 2 * * *") that triggers compaction on a fixed schedule. When set, this takes precedence over windowStart/windowDuration.'
+                    description: >-
+                      Optional cron expression (6 fields with seconds, e.g., "0 0 2 * * *")
+                      that triggers compaction on a fixed schedule. When set, this takes
+                      precedence over windowStart/windowDuration.
                     type: string
                   windowDuration:
                     description: Maintenance window duration (e.g., "2h")
                     type: string
                   windowStart:
-                    description: Maintenance window start time (24h format, e.g., "02:00") Maintenance will only trigger during this window
+                    description: >-
+                      Maintenance window start time (24h format, e.g., "02:00") Maintenance will only trigger during
+                      this window
                     type: string
                 required:
                 - windowDuration
                 - windowStart
                 type: object
               diagnosticSidecarResources:
-                description: Resource requests and limits for the operator-managed diagnostic health-check sidecar. Defaults to 50m CPU and 64Mi memory for both requests and limits when unset.
+                description: >-
+                  Resource requests and limits for the operator-managed diagnostic health-check sidecar. Defaults to 50m
+                  CPU and 64Mi memory for both requests and limits when unset.
                 nullable: true
                 properties:
                   limits:
@@ -514,16 +529,22 @@ spec:
                 - role
                 type: object
               forensicSnapshot:
-                description: 'Forensic snapshot: set `metadata.annotations["stellar.org/request-forensic-snapshot"]="true"` to trigger a one-shot capture (PCAP, optional core dump) uploaded to S3.'
+                description: >-
+                  Forensic snapshot: set `metadata.annotations["stellar.org/request-forensic-snapshot"]="true"` to
+                  trigger a one-shot capture (PCAP, optional core dump) uploaded to S3.
                 nullable: true
                 properties:
                   credentialsSecretRef:
-                    description: Secret in the same namespace with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` when not using IRSA/instance roles.
+                    description: >-
+                      Secret in the same namespace with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` when not using
+                      IRSA/instance roles.
                     nullable: true
                     type: string
                   enableShareProcessNamespace:
                     default: false
-                    description: 'Set `shareProcessNamespace: true` on validator pods so the capture container can see `stellar-core` for core dumps (recommended for forensic workflows).'
+                    description: >-
+                      Set `shareProcessNamespace: true` on validator pods so the capture container can see
+                      `stellar-core` for core dumps (recommended for forensic workflows).
                     type: boolean
                   kmsKeyId:
                     description: Optional KMS key id for SSE-KMS (`aws s3 cp --sse aws:kms`).
@@ -1012,7 +1033,9 @@ spec:
                 nullable: true
                 properties:
                   credentialSecretName:
-                    description: Name of a K8s Secret in the same namespace containing Docker registry credentials as `config.json` (standard `~/.docker/config.json` format).
+                    description: >-
+                      Name of a K8s Secret in the same namespace containing Docker registry credentials as `config.json`
+                      (standard `~/.docker/config.json` format).
                     type: string
                   enabled:
                     default: false
@@ -1030,7 +1053,9 @@ spec:
                     description: 'Enable pulling a snapshot to bootstrap a new node''s PVC (default: false)'
                     type: boolean
                   pullImageRef:
-                    description: Image reference to pull from (full `registry/image:tag` string). Required when `pull = true`; if omitted the operator constructs the reference from `registry`, `image`, and `tag_strategy`.
+                    description: >-
+                      Image reference to pull from (full `registry/image:tag` string). Required when `pull = true`; if
+                      omitted the operator constructs the reference from `registry`, `image`, and `tag_strategy`.
                     nullable: true
                     type: string
                   push:
@@ -1042,7 +1067,9 @@ spec:
                     type: string
                   tagStrategy:
                     default: latestLedger
-                    description: Tag used when pushing/pulling the snapshot image. With `LatestLedger` the tag is `snapshot-<ledger_seq>`; with `Fixed` the literal `fixed_tag` value is used.
+                    description: >-
+                      Tag used when pushing/pulling the snapshot image. With `LatestLedger` the tag is
+                      `snapshot-<ledger_seq>`; with `Fixed` the literal `fixed_tag` value is used.
                     enum:
                     - latestLedger
                     - fixed
@@ -1054,7 +1081,9 @@ spec:
                 type: object
               podAntiAffinity:
                 default: Hard
-                description: When not `Disabled`, the operator adds default pod anti-affinity so pods with the same `stellar-network` label (and same component) are not co-located on one node.
+                description: >-
+                  When not `Disabled`, the operator adds default pod anti-affinity so pods with the same
+                  `stellar-network` label (and same component) are not co-located on one node.
                 enum:
                 - Hard
                 - Soft
@@ -1065,12 +1094,15 @@ spec:
                 nullable: true
                 type: string
               readReplicaConfig:
-                description: Read replica pool configuration for horizontal scaling Enables creating read-only replicas with traffic routing strategies
+                description: >-
+                  Read replica pool configuration for horizontal scaling Enables creating read-only replicas with
+                  traffic routing strategies
                 nullable: true
                 properties:
                   archiveSharding:
                     default: false
-                    description: Enable history archive sharding When true, replicas serve different archives to balance bandwidth
+                    description: >-
+                      Enable history archive sharding When true, replicas serve different archives to balance bandwidth
                     type: boolean
                   replicas:
                     default: 1
@@ -1162,15 +1194,20 @@ spec:
                 - requests
                 type: object
               restoreFromSnapshot:
-                description: Bootstrap this node from an existing VolumeSnapshot instead of an empty volume (Validator only). The PVC will be created from the specified snapshot for near-instant startup.
+                description: >-
+                  Bootstrap this node from an existing VolumeSnapshot instead of an empty volume (Validator only). The
+                  PVC will be created from the specified snapshot for near-instant startup.
                 nullable: true
                 properties:
                   namespace:
-                    description: 'Optional: namespace of the VolumeSnapshot if different from the StellarNode. Requires CrossNamespaceVolumeDataSource where supported.'
+                    description: >-
+                      Optional: namespace of the VolumeSnapshot if different from the StellarNode. Requires
+                      CrossNamespaceVolumeDataSource where supported.
                     nullable: true
                     type: string
                   volumeSnapshotName:
-                    description: Name of the VolumeSnapshot to restore from (must exist in the same namespace as the StellarNode).
+                    description: >-
+                      Name of the VolumeSnapshot to restore from (must exist in the same namespace as the StellarNode).
                     type: string
                 required:
                 - volumeSnapshotName
@@ -1264,21 +1301,29 @@ spec:
                     type: boolean
                 type: object
               snapshotSchedule:
-                description: Schedule and options for taking CSI VolumeSnapshots of the node's data PVC (Validator only). Enables zero-downtime backups and creating new nodes from snapshots.
+                description: >-
+                  Schedule and options for taking CSI VolumeSnapshots of the node's data PVC (Validator only). Enables
+                  zero-downtime backups and creating new nodes from snapshots.
                 nullable: true
                 properties:
                   flushBeforeSnapshot:
                     default: false
-                    description: If true, the operator will attempt to flush/lock the Stellar database briefly before creating the snapshot (e.g. via stellar-core HTTP or exec). Requires the node to be healthy.
+                    description: >-
+                      If true, the operator will attempt to flush/lock the Stellar database briefly before creating the
+                      snapshot (e.g. via stellar-core HTTP or exec). Requires the node to be healthy.
                     type: boolean
                   retentionCount:
                     default: 0
-                    description: Maximum number of snapshots to retain per node. Oldest snapshots are deleted when exceeded. 0 means no limit.
+                    description: >-
+                      Maximum number of snapshots to retain per node. Oldest snapshots are deleted when exceeded. 0
+                      means no limit.
                     format: uint32
                     minimum: 0.0
                     type: integer
                   schedule:
-                    description: 'Cron expression for scheduled snapshots (e.g. "0 2 * * *" for daily at 2 AM). If unset, snapshots are only taken when triggered via annotation `stellar.org/request-snapshot: "true"`.'
+                    description: >-
+                      Cron expression for scheduled snapshots (e.g. "0 2 * * *" for daily at 2 AM). If unset, snapshots
+                      are only taken when triggered via annotation `stellar.org/request-snapshot: "true"`.
                     nullable: true
                     type: string
                   volumeSnapshotClassName:
@@ -1287,7 +1332,9 @@ spec:
                     type: string
                 type: object
               backupConfig:
-                description: Pre-upgrade backup configuration for Validator PVC snapshots. When set, the operator snapshots the PVC before applying a new version.
+                description: >-
+                  Pre-upgrade backup configuration for Validator PVC snapshots. When set, the operator snapshots the PVC
+                  before applying a new version.
                 nullable: true
                 properties:
                   encryptionKeyRef:
@@ -1296,11 +1343,14 @@ spec:
                     type: string
                   flushBeforeSnapshot:
                     default: false
-                    description: If true, the operator will attempt to flush/lock the Stellar database briefly before creating the snapshot.
+                    description: >-
+                      If true, the operator will attempt to flush/lock the Stellar database briefly before creating the
+                      snapshot.
                     type: boolean
                   readyTimeoutSeconds:
                     default: 300
-                    description: Maximum time in seconds to wait for the snapshot to become ReadyToUse before failing the upgrade.
+                    description: >-
+                      Maximum time in seconds to wait for the snapshot to become ReadyToUse before failing the upgrade.
                     format: uint64
                     minimum: 0.0
                     type: integer
@@ -1420,15 +1470,23 @@ spec:
                   size:
                     type: string
                   snapshotRef:
-                    description: Bootstrap this node from a pre-computed snapshot or compressed DB backup. Supports CSI VolumeSnapshot (zero-copy PVC clone) or a compressed archive (.tar.gz / .tar.zst) downloaded by an init container before Stellar Core starts. Reduces catch-up time from days to minutes.
+                    description: >-
+                      Bootstrap this node from a pre-computed snapshot or compressed DB backup. Supports CSI
+                      VolumeSnapshot (zero-copy PVC clone) or a compressed archive (.tar.gz / .tar.zst) downloaded by an
+                      init container before Stellar Core starts. Reduces catch-up time from days to minutes.
                     nullable: true
                     properties:
                       backupUrl:
-                        description: 'URL of a compressed DB backup archive (.tar.gz or .tar.zst). Supported schemes: s3://bucket/path/backup.tar.gz or https://host/path/backup.tar.gz. An init container (snapshot-restore) downloads and extracts the archive into /data before Stellar Core starts.'
+                        description: >-
+                          URL of a compressed DB backup archive (.tar.gz or .tar.zst). Supported schemes:
+                          s3://bucket/path/backup.tar.gz or https://host/path/backup.tar.gz. An init container
+                          (snapshot-restore) downloads and extracts the archive into /data before Stellar Core starts.
                         nullable: true
                         type: string
                       sha256:
-                        description: Expected SHA-256 hex digest of the downloaded archive. Restore fails before extraction if it does not match.
+                        description: >-
+                          Expected SHA-256 hex digest of the downloaded archive. Restore fails before extraction if it
+                          does not match.
                         nullable: true
                         pattern: ^[a-fA-F0-9]{64}$
                         type: string
@@ -1443,7 +1501,9 @@ spec:
                         nullable: true
                         type: string
                       export:
-                        description: S3 export destination on the source node. Export is triggered by annotation while the node is suspended.
+                        description: >-
+                          S3 export destination on the source node. Export is triggered by annotation while the node is
+                          suspended.
                         nullable: true
                         properties:
                           credentialsSecretRef:
@@ -1455,19 +1515,27 @@ spec:
                         - destination
                         type: object
                       credentialsSecretRef:
-                        description: 'Name of a Kubernetes Secret containing credentials for the backup URL. For S3: keys AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION. For HTTPS: key BEARER_TOKEN.'
+                        description: >-
+                          Name of a Kubernetes Secret containing credentials for the backup URL. For S3: keys
+                          AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION. For HTTPS: key BEARER_TOKEN.
                         nullable: true
                         type: string
                       restoreImage:
-                        description: Container image for the restore init container. Defaults to amazon/aws-cli:latest for S3 URLs, alpine:3 for HTTPS.
+                        description: >-
+                          Container image for the restore init container. Defaults to amazon/aws-cli:latest for S3 URLs,
+                          alpine:3 for HTTPS.
                         nullable: true
                         type: string
                       volumeSnapshotName:
-                        description: Name of an existing VolumeSnapshot (snapshot.storage.k8s.io/v1) in the same namespace. The PVC is provisioned from this snapshot — no init container is needed.
+                        description: >-
+                          Name of an existing VolumeSnapshot (snapshot.storage.k8s.io/v1) in the same namespace. The PVC
+                          is provisioned from this snapshot — no init container is needed.
                         nullable: true
                         type: string
                       volumeSnapshotNamespace:
-                        description: Optional namespace of the VolumeSnapshot when it lives in a different namespace. Requires CrossNamespaceVolumeDataSource feature gate.
+                        description: >-
+                          Optional namespace of the VolumeSnapshot when it lives in a different namespace. Requires
+                          CrossNamespaceVolumeDataSource feature gate.
                         nullable: true
                         type: string
                     type: object
@@ -1480,15 +1548,21 @@ spec:
               strategy:
                 default:
                   type: rollingUpdate
-                description: Rollout strategy for updates (RollingUpdate, Canary, or BlueGreen). Validators support RollingUpdate and BlueGreen; Canary is rejected.
+                description: >-
+                  Rollout strategy for updates (RollingUpdate, Canary, or BlueGreen). Validators support RollingUpdate
+                  and BlueGreen; Canary is rejected.
                 properties:
                   blueGreen:
-                    description: Blue/green settings for Validator (Stellar Core) rollouts. Ignored for Horizon/SorobanRpc (those use the Horizon migration path).
+                    description: >-
+                      Blue/green settings for Validator (Stellar Core) rollouts. Ignored for Horizon/SorobanRpc (those
+                      use the Horizon migration path).
                     nullable: true
                     properties:
                       maxLedgerLag:
                         default: 5
-                        description: Maximum allowed ledger lag of green behind blue (or network reference). Matches the repository's read-replica freshness default of 5.
+                        description: >-
+                          Maximum allowed ledger lag of green behind blue (or network reference). Matches the
+                          repository's read-replica freshness default of 5.
                         format: int64
                         type: integer
                       postCutoverSuccessThreshold:
@@ -1503,7 +1577,9 @@ spec:
                         type: integer
                       requireVolumeSnapshot:
                         default: true
-                        description: When true (default), green PVC must be provisioned from a CSI VolumeSnapshot of blue. When false, green may start from an empty PVC and catch up from history archives.
+                        description: >-
+                          When true (default), green PVC must be provisioned from a CSI VolumeSnapshot of blue. When
+                          false, green may start from an empty PVC and catch up from history archives.
                         type: boolean
                       rollbackWindowSeconds:
                         default: 3600
@@ -1511,7 +1587,8 @@ spec:
                         format: int32
                         type: integer
                       volumeSnapshotClassName:
-                        description: Optional VolumeSnapshotClass for the cutover snapshot. If unset, the cluster default is used.
+                        description: >-
+                          Optional VolumeSnapshotClass for the cutover snapshot. If unset, the cluster default is used.
                         nullable: true
                         type: string
                     type: object
@@ -1616,26 +1693,37 @@ spec:
                     type: string
                   seedSecretRef:
                     default: ''
-                    description: 'Secret name containing the validator seed (key: STELLAR_CORE_SEED) DEPRECATED: Use seed_secret_source for KMS/ESO/CSI-backed secrets in production'
+                    description: >-
+                      Secret name containing the validator seed (key: STELLAR_CORE_SEED) DEPRECATED: Use
+                      seed_secret_source for KMS/ESO/CSI-backed secrets in production
                     type: string
                   seedSecretSource:
-                    description: 'Production seed source: ESO (AWS SM / GCP SM / Vault) or CSI Secret Store Driver. Takes precedence over seed_secret_ref when present.'
+                    description: >-
+                      Production seed source: ESO (AWS SM / GCP SM / Vault) or CSI Secret Store Driver. Takes precedence
+                      over seed_secret_ref when present.
                     nullable: true
                     properties:
                       csiRef:
-                        description: 'Secrets Store CSI Driver — **recommended for production**.
+                        description: >-
+                          Secrets Store CSI Driver — **recommended for production**.
 
 
-                          Mounts the seed directly from a KMS/Vault into the pod filesystem via a CSI volume.  The seed is never written to etcd.  The controller injects `STELLAR_SEED_FILE` into the container pointing at the mount path; stellar-core reads the key from that file path.'
+                          Mounts the seed directly from a KMS/Vault into the pod filesystem via a CSI volume.  The seed
+                          is never written to etcd.  The controller injects `STELLAR_SEED_FILE` into the container
+                          pointing at the mount path; stellar-core reads the key from that file path.
                         nullable: true
                         properties:
                           mountPath:
                             default: /mnt/secrets/validator
-                            description: Directory inside the container where the CSI driver mounts secrets. Defaults to `/mnt/secrets/validator`.
+                            description: >-
+                              Directory inside the container where the CSI driver mounts secrets. Defaults to
+                              `/mnt/secrets/validator`.
                             nullable: true
                             type: string
                           secretProviderClassName:
-                            description: Name of the `SecretProviderClass` CR (from secrets-store.csi.x-k8s.io) that defines which secrets to mount and from which provider.
+                            description: >-
+                              Name of the `SecretProviderClass` CR (from secrets-store.csi.x-k8s.io) that defines which
+                              secrets to mount and from which provider.
                             type: string
                           seedFileName:
                             default: seed
@@ -1646,42 +1734,59 @@ spec:
                         - secretProviderClassName
                         type: object
                       externalRef:
-                        description: 'External Secrets Operator — **recommended for production**.
+                        description: >-
+                          External Secrets Operator — **recommended for production**.
 
 
-                          The operator creates an `ExternalSecret` CR which causes ESO to pull the seed from AWS Secrets Manager, GCP Secret Manager, HashiCorp Vault, or any other supported backend and materialise it as a Kubernetes Secret in the same namespace.  The seed value is never stored in the CRD itself.'
+                          The operator creates an `ExternalSecret` CR which causes ESO to pull the seed from AWS Secrets
+                          Manager, GCP Secret Manager, HashiCorp Vault, or any other supported backend and materialise
+                          it as a Kubernetes Secret in the same namespace.  The seed value is never stored in the CRD
+                          itself.
                         nullable: true
                         properties:
                           name:
-                            description: Name of the `ExternalSecret` CR the operator will create/manage. Must be unique within the namespace.
+                            description: >-
+                              Name of the `ExternalSecret` CR the operator will create/manage. Must be unique within the
+                              namespace.
                             type: string
                           refreshInterval:
                             default: 1h
-                            description: How often ESO should re-sync the secret from the remote backend. Kubernetes duration string, e.g. `"1h"`, `"30m"`. Defaults to `"1h"` if not specified.
+                            description: >-
+                              How often ESO should re-sync the secret from the remote backend. Kubernetes duration
+                              string, e.g. `"1h"`, `"30m"`. Defaults to `"1h"` if not specified.
                             nullable: true
                             type: string
                           remoteKey:
-                            description: 'Path / identifier of the secret in the remote backend.
+                            description: >-
+                              Path / identifier of the secret in the remote backend.
 
 
-                              Examples: - AWS Secrets Manager: `"prod/stellar/validator-seed"` - GCP Secret Manager: `"projects/MY_PROJECT/secrets/stellar-validator-seed"` - HashiCorp Vault: `"secret/data/stellar/validator"`'
+                              Examples: - AWS Secrets Manager: `"prod/stellar/validator-seed"` - GCP Secret Manager:
+                              `"projects/MY_PROJECT/secrets/stellar-validator-seed"` - HashiCorp Vault:
+                              `"secret/data/stellar/validator"`
                             type: string
                           remoteProperty:
-                            description: 'Property (field) inside the remote secret to extract.
+                            description: >-
+                              Property (field) inside the remote secret to extract.
 
 
-                              Required for secrets that store a JSON object (e.g., `{"seed": "S..."}`) and you only want the `seed` value.  Leave empty to use the whole secret value as the seed.'
+                              Required for secrets that store a JSON object (e.g., `{"seed": "S..."}`) and you only want
+                              the `seed` value.  Leave empty to use the whole secret value as the seed.
                             nullable: true
                             type: string
                           secretStoreRef:
-                            description: Reference to the `SecretStore` or `ClusterSecretStore` that connects ESO to the remote backend (AWS SM, GCP SM, Vault, etc.).
+                            description: >-
+                              Reference to the `SecretStore` or `ClusterSecretStore` that connects ESO to the remote
+                              backend (AWS SM, GCP SM, Vault, etc.).
                             properties:
                               kind:
                                 default: ClusterSecretStore
-                                description: 'Kind of the store resource.
+                                description: >-
+                                  Kind of the store resource.
 
 
-                                  - `"SecretStore"` — namespaced store (only works within the same namespace) - `"ClusterSecretStore"` — cluster-wide store (recommended for production)'
+                                  - `"SecretStore"` — namespaced store (only works within the same namespace) -
+                                  `"ClusterSecretStore"` — cluster-wide store (recommended for production)
                                 type: string
                               name:
                                 description: Name of the `SecretStore` / `ClusterSecretStore` resource.
@@ -1695,15 +1800,19 @@ spec:
                         - secretStoreRef
                         type: object
                       localRef:
-                        description: 'Plain Kubernetes Secret — **development only**.
+                        description: >-
+                          Plain Kubernetes Secret — **development only**.
 
 
-                          Points to an existing `Secret` in the same namespace.  The secret must contain the key specified in `key` (defaults to `STELLAR_CORE_SEED`).'
+                          Points to an existing `Secret` in the same namespace.  The secret must contain the key
+                          specified in `key` (defaults to `STELLAR_CORE_SEED`).
                         nullable: true
                         properties:
                           key:
                             default: STELLAR_CORE_SEED
-                            description: Key within the secret that holds the seed value. Defaults to `STELLAR_CORE_SEED` if not specified.
+                            description: >-
+                              Key within the secret that holds the seed value. Defaults to `STELLAR_CORE_SEED` if not
+                              specified.
                             nullable: true
                             type: string
                           name:
@@ -1713,16 +1822,20 @@ spec:
                         - name
                         type: object
                       vaultRef:
-                        description: 'HashiCorp Vault via the **Vault Agent Injector** (init + sidecar).
+                        description: >-
+                          HashiCorp Vault via the **Vault Agent Injector** (init + sidecar).
 
 
-                          Requires the Vault Agent Injector mutating webhook in the cluster. The operator sets standard `vault.hashicorp.com/*` pod annotations; the injector adds the Vault Agent containers and renders the secret file under `/vault/secrets/`.'
+                          Requires the Vault Agent Injector mutating webhook in the cluster. The operator sets standard
+                          `vault.hashicorp.com/*` pod annotations; the injector adds the Vault Agent containers and
+                          renders the secret file under `/vault/secrets/`.
                         nullable: true
                         properties:
                           extraPodAnnotations:
                             description: Additional `vault.hashicorp.com/*` or other pod annotations to merge.
                             items:
-                              description: Key/value pair for extra Vault Agent pod annotations (CRD-friendly vs raw maps).
+                              description: >-
+                                Key/value pair for extra Vault Agent pod annotations (CRD-friendly vs raw maps).
                               properties:
                                 name:
                                   type: string
@@ -1735,7 +1848,9 @@ spec:
                             type: array
                           restartOnSecretRotation:
                             default: false
-                            description: When true, the operator compares Vault secret-version annotations on pods and rolls the StatefulSet when the version changes after sync.
+                            description: >-
+                              When true, the operator compares Vault secret-version annotations on pods and rolls the
+                              StatefulSet when the version changes after sync.
                             type: boolean
                           role:
                             description: Vault Kubernetes auth role bound to this pod's ServiceAccount.
@@ -1745,11 +1860,14 @@ spec:
                             nullable: true
                             type: string
                           secretKey:
-                            description: JSON field under `.Data.data` for KV v2 (default `seed`). Ignored if `template` is set.
+                            description: >-
+                              JSON field under `.Data.data` for KV v2 (default `seed`). Ignored if `template` is set.
                             nullable: true
                             type: string
                           secretPath:
-                            description: Path passed to `vault.hashicorp.com/agent-inject-secret-<file>` (KV v1/v2 path as in Vault).
+                            description: >-
+                              Path passed to `vault.hashicorp.com/agent-inject-secret-<file>` (KV v1/v2 path as in
+                              Vault).
                             type: string
                           template:
                             description: Custom Agent template; when set, overrides the default KV v2 template.
@@ -1815,16 +1933,22 @@ spec:
             - message: customNetworkPassphrase can only be set when network is Custom
               rule: '!has(self.customNetworkPassphrase) || self.network == ''custom'''
           status:
-            description: 'Status subresource for StellarNode
+            description: >-
+              Status subresource for StellarNode
 
 
-              Reports the current state of the managed Stellar node using Kubernetes conventions. The operator continuously updates this status as the node progresses through its lifecycle.
+              Reports the current state of the managed Stellar node using Kubernetes conventions. The operator
+              continuously updates this status as the node progresses through its lifecycle.
 
 
               # Node Phases
 
 
-              - `Pending` - Resource creation is queued but not started - `Creating` - Infrastructure (Pod, Service, etc.) is being created - `Running` - Pod is running but not yet synced - `Syncing` - Node is syncing blockchain data (validators) - `Ready` - Node is fully synced and operational - `Failed` - Node encountered an unrecoverable error - `Degraded` - Node is running but not fully healthy - `Remediating` - Operator is attempting to recover the node - `Terminating` - Node resources are being cleaned up'
+              - `Pending` - Resource creation is queued but not started - `Creating` - Infrastructure (Pod, Service,
+              etc.) is being created - `Running` - Pod is running but not yet synced - `Syncing` - Node is syncing
+              blockchain data (validators) - `Ready` - Node is fully synced and operational - `Failed` - Node
+              encountered an unrecoverable error - `Degraded` - Node is running but not fully healthy - `Remediating` -
+              Operator is attempting to recover the node - `Terminating` - Node resources are being cleaned up
             nullable: true
             properties:
               blueGreenActiveColor:
@@ -1885,10 +2009,13 @@ spec:
                 nullable: true
                 type: string
               conditions:
-                description: 'Readiness conditions following Kubernetes conventions
+                description: >-
+                  Readiness conditions following Kubernetes conventions
 
 
-                  Standard conditions include: - Ready: True when all sub-resources are healthy and the node is operational - Progressing: True when the node is being created, updated, or syncing - Degraded: True when the node is operational but experiencing issues'
+                  Standard conditions include: - Ready: True when all sub-resources are healthy and the node is
+                  operational - Progressing: True when the node is being created, updated, or syncing - Degraded: True
+                  when the node is operational but experiencing issues
                 items:
                   description: Condition for status reporting
                   properties:
@@ -2038,10 +2165,13 @@ spec:
                 nullable: true
                 type: string
               phase:
-                description: 'Current phase of the node lifecycle (Pending, Creating, Running, Syncing, Ready, Failed, Degraded, Remediating, Terminating)
+                description: >-
+                  Current phase of the node lifecycle (Pending, Creating, Running, Syncing, Ready, Failed, Degraded,
+                  Remediating, Terminating)
 
 
-                  DEPRECATED: Use the conditions array instead. This field is maintained for backward compatibility and will be removed in a future version. The phase is now derived from the conditions.'
+                  DEPRECATED: Use the conditions array instead. This field is maintained for backward compatibility and
+                  will be removed in a future version. The phase is now derived from the conditions.
                 type: string
               quorumAnalysisTimestamp:
                 description: Timestamp of last quorum analysis (RFC3339)
@@ -2063,7 +2193,10 @@ spec:
                 format: int32
                 type: integer
               snapshotBootstrap:
-                description: Bootstrap status when the node was started from a snapshot or compressed backup. Tracks the restore phase and time-to-sync for observability. A secondsToSync value ≤ 600 satisfies the "synced within 10 minutes" acceptance criterion.
+                description: >-
+                  Bootstrap status when the node was started from a snapshot or compressed backup. Tracks the restore
+                  phase and time-to-sync for observability. A secondsToSync value ≤ 600 satisfies the "synced within 10
+                  minutes" acceptance criterion.
                 nullable: true
                 properties:
                   message:
@@ -2071,7 +2204,9 @@ spec:
                     nullable: true
                     type: string
                   phase:
-                    description: 'Current phase of the bootstrap operation. One of: Pending, Restoring, Restored, Syncing, Synced, Failed'
+                    description: >-
+                      Current phase of the bootstrap operation. One of: Pending, Restoring, Restored, Syncing, Synced,
+                      Failed
                     type: string
                   restoreCompletedAt:
                     description: RFC3339 timestamp when the restore init container completed successfully.
@@ -2082,7 +2217,9 @@ spec:
                     nullable: true
                     type: string
                   secondsToSync:
-                    description: Elapsed seconds from restore completion to first Synced state. A value ≤ 600 satisfies the "synced within 10 minutes" acceptance criterion.
+                    description: >-
+                      Elapsed seconds from restore completion to first Synced state. A value ≤ 600 satisfies the "synced
+                      within 10 minutes" acceptance criterion.
                     format: uint64
                     minimum: 0.0
                     nullable: true

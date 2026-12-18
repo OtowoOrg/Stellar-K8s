@@ -11,6 +11,7 @@ ignore: |
   .kiro/**
   charts/**/templates/**
   charts/**/charts/**
+  examples/argocd/v1/node-chart/templates/**
   **/node_modules/**
   mkdocs.yml
 

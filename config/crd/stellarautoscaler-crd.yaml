@@ -48,7 +48,12 @@ spec:
                         type: string
                       metricType:
                         type: string
-                        enum: [TransactionThroughput, LedgerLag, RpcQueueDepth, ContractInvocations, HistoryArchiveBacklog]
+                        enum:
+                          - TransactionThroughput
+                          - LedgerLag
+                          - RpcQueueDepth
+                          - ContractInvocations
+                          - HistoryArchiveBacklog
                       threshold:
                         type: number
                 predictiveScaling:

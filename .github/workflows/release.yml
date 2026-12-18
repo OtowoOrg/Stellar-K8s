@@ -271,7 +271,8 @@ jobs:
       - name: Security Scan
         uses: ./.github/actions/security-scan
         with:
-          image-ref: ${{ env.REGISTRY }}/${{ steps.setup-docker.outputs.image-name }}:${{ needs.validate.outputs.version }}
+          image-ref: >-
+            ${{ env.REGISTRY }}/${{ steps.setup-docker.outputs.image-name }}:${{ needs.validate.outputs.version }}
 
   # ── Helm chart ─────────────────────────────────────────────────────────────
   helm:

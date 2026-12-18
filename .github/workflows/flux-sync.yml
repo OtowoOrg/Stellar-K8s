@@ -62,4 +62,5 @@ jobs:
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "✅ examples/flux renders cleanly with kubectl kustomize and flux build." >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Run \`make flux-sync KUSTOMIZATION=<name>\` against a bootstrapped cluster to reconcile it." >> $GITHUB_STEP_SUMMARY
+          echo "Run \`make flux-sync KUSTOMIZATION=<name>\` against a bootstrapped cluster" \
+            "to reconcile it." >> $GITHUB_STEP_SUMMARY

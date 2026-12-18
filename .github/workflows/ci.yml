@@ -111,9 +111,11 @@ jobs:
           echo "examples=$(_match \
             '^(examples/|config/crd/|config/samples/)')" \
             >> "$GITHUB_OUTPUT"
-          echo "yaml_schema=$(_match \
-            '^(\.yamllint\.yml|schemas/|config/crd/|config/yaml-validation\.yaml|charts/|examples/|requirements\.txt|\.github/workflows/ci\.yml|scripts/ci/validate-yaml\.sh|scripts/ci/extract-crd-json-schemas\.py|scripts/validate-yaml-manifests\.py|scripts/tests/test_validate_yaml_manifests\.py)')" \
-            >> "$GITHUB_OUTPUT"
+          yaml_schema_patterns='^(\.yamllint\.yml|schemas/|config/crd/|config/yaml-validation\.yaml|charts/|examples/|requirements\.txt|'
+          yaml_schema_patterns+='.github/workflows/ci\.yml|scripts/ci/validate-yaml\.sh|'
+          yaml_schema_patterns+='scripts/ci/extract-crd-json-schemas\.py|scripts/validate-yaml-manifests\.py|'
+          yaml_schema_patterns+='scripts/tests/test_validate_yaml_manifests\.py)'
+          echo "yaml_schema=$(_match "$yaml_schema_patterns")" >> "$GITHUB_OUTPUT"
           echo "db_migrations=$(_match \
             '^(db/|src/db_migrations\.rs|tests/db_migration_harness\.rs|scripts/ci/test-db-migrations\.sh)')" \
             >> "$GITHUB_OUTPUT"
@@ -214,7 +216,9 @@ jobs:
       - name: Setup Kubeconform
         run: |
           KUBECONFORM_VERSION="v0.6.4"
-          wget -qO- https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz | tar -xz
+          KUBECONFORM_URL="https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/"
+          KUBECONFORM_URL+="kubeconform-linux-amd64.tar.gz"
+          wget -qO- "$KUBECONFORM_URL" | tar -xz
           sudo mv kubeconform /usr/local/bin/
 
       - name: Validate Config Samples
@@ -240,6 +244,9 @@ jobs:
 
       - name: Install yamllint
         run: pip install --quiet yamllint==1.35.1
+
+      - name: Lint repository YAML
+        run: yamllint -c .yamllint.yml .
 
       - name: Check generated CRD JSON schemas
         run: python3 scripts/ci/extract-crd-json-schemas.py --check
@@ -299,7 +306,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: [changes]
-    if: needs.changes.outputs.scripts == 'true' || needs.changes.outputs.deps == 'true' || needs.changes.outputs.rust_core == 'true'
+    if: >-
+      needs.changes.outputs.scripts == 'true' || needs.changes.outputs.deps == 'true' || needs.changes.outputs.rust_core
+      == 'true'
     steps:
       - uses: actions/checkout@v7
 
@@ -477,7 +486,9 @@ jobs:
         run: |
           set -euo pipefail
           echo "→ Running cargo doc with RUSTDOCFLAGS=-D warnings..."
-          RUSTDOCFLAGS="-D warnings -A rustdoc::bare_urls -A rustdoc::broken_intra_doc_links -A rustdoc::private_intra_doc_links" K8S_OPENAPI_ENABLED_VERSION=1.30 \
+          RUSTDOCFLAGS="-D warnings -A rustdoc::bare_urls -A rustdoc::broken_intra_doc_links \
+            -A rustdoc::private_intra_doc_links" \
+            K8S_OPENAPI_ENABLED_VERSION=1.30 \
             cargo doc \
               --no-deps \
               --workspace \
@@ -691,7 +702,9 @@ jobs:
   # Issue #1713: Comprehensive security review including Helm chart security
   security-review:
     name: Security Review
-    if: needs.changes.outputs.rust_core == 'true' || needs.changes.outputs.docker == 'true' || needs.changes.outputs.helm == 'true'
+    if: >-
+      needs.changes.outputs.rust_core == 'true' || needs.changes.outputs.docker == 'true' || needs.changes.outputs.helm
+      == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: [changes]
@@ -796,7 +809,8 @@ jobs:
           helm template stellar-operator charts/stellar-operator \
             --set resources.limits.cpu=2 \
             --set resources.limits.memory=2Gi > /tmp/rendered-custom-resources.yaml
-          test -s /tmp/rendered-custom-resources.yaml && echo "Template with custom resources rendered successfully" || exit 1
+          test -s /tmp/rendered-custom-resources.yaml && \
+            echo "Template with custom resources rendered successfully" || exit 1
 
       - name: Chart dependencies validation
         run: |
@@ -853,7 +867,9 @@ jobs:
       - name: Install kubeconform
         run: |
           KUBECONFORM_VERSION="v0.6.4"
-          wget -qO- https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz | tar -xz
+          KUBECONFORM_URL="https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/"
+          KUBECONFORM_URL+="kubeconform-linux-amd64.tar.gz"
+          wget -qO- "$KUBECONFORM_URL" | tar -xz
           sudo mv kubeconform /usr/local/bin/
           kubeconform -v
 

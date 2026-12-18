@@ -59,7 +59,9 @@ data:
         annotations:
           summary: "Dead-letter stream receiving >1 record/s: an emitter is violating the contract"
       - alert: OtelContractDeadLetterMetricsMissing
-        expr: absent({__name__=~"stellar_otel_deadletter_(spans|metrics|logs)(_total)?"}) and on() (stellar:otel_accepted_records:rate5m > 0)
+        expr: >-
+          absent({__name__=~"stellar_otel_deadletter_(spans|metrics|logs)(_total)?"})
+          and on() (stellar:otel_accepted_records:rate5m > 0)
         for: 1h
         labels:
           severity: info

@@ -77,6 +77,17 @@ duplicate-purpose aliases: `Stellar Wave` / `stellar-wave` and `good first
 issue` / `good-first-issue` (both newcomer labels have the same description).
 They remain unchanged pending maintainer review of their consumers.
 
+The catalog and open-issue review on **2026-12-19** confirmed that all seven
+preset template labels (`bug`, `needs-triage`, `enhancement`, `maintenance`,
+`epic`, `200-points`, and `stellar-wave` — `support` has none) exist in the
+live catalog, while priority labels (`priority-high`, `priority-medium`,
+`priority-low`) remain absent. Duplicate-purpose alias pairs remain:
+`Stellar Wave` (20 open issues) vs `stellar-wave` (1 open issue: `#151`),
+`good first issue` (0 open issues) vs `good-first-issue` (1 open issue: `#151`),
+and `ci` vs `ci-cd`. Out of 82 open issues, 1 issue (`#1857`,
+`Test: Remove unused workflow triggers`) had no labels. No live labels or issues
+were modified as part of this documentation update.
+
 ## Review open issues
 
 ```bash

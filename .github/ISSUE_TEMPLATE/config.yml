@@ -2,9 +2,9 @@ blank_issues_enabled: false
 
 contact_links:
   - name: 💬 Ask a Question / Get Support
-    url: https://github.com/Dami24-hub/Stellar-K8s/discussions
+    url: https://github.com/OtowoOrg/Stellar-K8s/discussions
     about: Use GitHub Discussions for questions, troubleshooting, and general help.
 
   - name: 🔒 Report a Security Vulnerability
-    url: https://github.com/Dami24-hub/Stellar-K8s/security/advisories/new
+    url: https://github.com/OtowoOrg/Stellar-K8s/security/advisories/new
     about: Please use GitHub's private security advisory system. Do NOT open a public issue.

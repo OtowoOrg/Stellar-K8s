@@ -240,6 +240,8 @@ When `stellar_cost_total_monthly_usd > stellar_cost_budget_monthly_usd`, the `St
 
 ## References
 
+- [Cost Estimate](cost-estimate.md) — baseline AWS pricing tables and `make cost-estimate` / `make cost-estimate-check` targets
+- [Capacity Planning](capacity-planning.md) — forecasting engine and `CapacityRecommendationReport` CRD
 - [OpenCost documentation](https://www.opencost.io/docs/)
 - [Kubecost documentation](https://docs.kubecost.com/)
 - [Kubernetes resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)

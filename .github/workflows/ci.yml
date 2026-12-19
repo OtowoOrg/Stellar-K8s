@@ -244,6 +244,12 @@ jobs:
       - name: Check generated CRD JSON schemas
         run: python3 scripts/ci/extract-crd-json-schemas.py --check
 
+      - name: Validate cost estimate configuration
+        run: make cost-estimate-check
+
+      - name: Validate capacity planning configuration
+        run: make capacity-plan-check
+
       - name: Check Stale TODOs
         run: bash scripts/ci/check-stale-todos.sh
 

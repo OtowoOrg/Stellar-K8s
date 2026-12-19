@@ -59,11 +59,11 @@ used as a configuration gate in CI.
 
 | Component        | Instance      | Compute/mo | Storage/mo | Total/mo |
 |-----------------|---------------|-----------|-----------|---------|
-| Validator        | `m5.xlarge`   | ~$140      | ~$50       | ~$190   |
-| Horizon API      | `m5.large`    | ~$70       | ~$20       | ~$90    |
-| Soroban RPC      | `c5.2xlarge`  | ~$248      | ~$30       | ~$278   |
+| Validator        | `m5.xlarge`   | ~$140      | ~$40       | ~$180   |
+| Horizon API      | `m5.large`    | ~$70       | ~$16       | ~$86    |
+| Soroban RPC      | `c5.2xlarge`  | ~$248      | ~$24       | ~$272   |
 | Operator         | `m5.large`    | ~$70       | ~$2        | ~$72    |
-| **Testnet Total**|               | **~$528**  | **~$102**  | **~$630** |
+| **Testnet Total**|               | **~$529**  | **~$82**   | **~$610** |
 
 Storage cost uses EBS gp3 at **$0.08/GB-month**.
 Compute uses on-demand rates: `m5.large` $0.096/hr, `m5.xlarge` $0.192/hr,
@@ -78,12 +78,12 @@ A production mainnet deployment typically runs 3 validators, 2 Horizon replicas,
 
 | Component           | Count | Instance      | Compute/mo | Storage/mo | Total/mo  |
 |--------------------|-------|---------------|-----------|-----------|----------|
-| Validators          | 3     | `m5.xlarge`   | ~$421      | ~$150      | ~$571    |
-| Horizon API         | 2     | `m5.large`    | ~$140      | ~$40       | ~$180    |
-| Soroban RPC         | 2     | `c5.2xlarge`  | ~$497      | ~$60       | ~$557    |
-| Operator            | 2     | `m5.large`    | ~$140      | ~$4        | ~$144    |
-| PostgreSQL (Horizon)| 1     | `db.m5.large` | ~$125      | ~$25       | ~$150    |
-| **Mainnet HA Total**|       |               | **~$1,323**| **~$279**  | **~$1,602** |
+| Validators          | 3     | `m5.xlarge`   | ~$420      | ~$120      | ~$540    |
+| Horizon API         | 2     | `m5.large`    | ~$140      | ~$32       | ~$172    |
+| Soroban RPC         | 2     | `c5.2xlarge`  | ~$496      | ~$48       | ~$544    |
+| Operator            | 2     | `m5.large`    | ~$140      | ~$3        | ~$143    |
+| PostgreSQL (Horizon)| 1     | `db.m5.large` | ~$125      | ~$16       | ~$141    |
+| **Mainnet HA Total**|       |               | **~$1,322**| **~$219**  | **~$1,541** |
 
 PostgreSQL uses RDS `db.m5.large` on-demand (~$0.171/hr) with 200 GB gp3 storage.
 

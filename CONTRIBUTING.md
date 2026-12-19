@@ -332,7 +332,10 @@ make issue-template-lint
 The command exits non-zero and lists every offending template when an Issue Form
 is missing required keys (`name`, `description`, `body`), uses an unsupported
 `body` field type, or has a malformed `config.yml`. It is also part of
-`make health`.
+`make health`. Every issue form must also be registered as a
+[first-class issue type](docs/first-class-issues.md) in
+[`.github/issue-types.yml`](.github/issue-types.yml); validate only the registry
+with `make issue-types-check`.
 
 ## How CI validates contributions
 
@@ -349,6 +352,9 @@ Every pull request against `main` runs [`.github/workflows/ci.yml`](.github/work
 | `make test-bats` | bats suites under `scripts/tests/` (except helm-drift) |
 | `make health` | format, lint, tests, and docs gates |
 | `make ci-local` | `fmt-check` + `lint` + `audit` + `test` + `build` + `issue-template-lint` + `test-bats` |
+| `make issue-types-check` | `.github/issue-types.yml` registry matches `.github/ISSUE_TEMPLATE/` |
+| `make cost-estimate-check` | `config/cost-estimate.yaml` pricing model validation |
+| `make capacity-plan-check` | `config/capacity-planning.yaml` forecast config validation |
 | `make nav-coverage` | every `mkdocs.yml` nav path exists |
 | `make docs-ci-build` | `mkdocs build --strict` |
 

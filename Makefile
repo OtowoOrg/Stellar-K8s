@@ -382,6 +382,9 @@ health: ## Run common repository health checks (format, lint, test, docs, links)
 repo-health: ## Run the repository health check script
 	@bash scripts/repo-health.sh
 
+hygiene-topics-check: ## Verify repository hygiene topics 48-51 docs are present and in the nav (#2116-#2119)
+	@test -f docs/development/repository-hygiene-topics.md && grep -q 'development/repository-hygiene-topics.md' mkdocs.yml && echo 'hygiene topics 48-51: OK'
+
 health-fast: ## Fast health gate (format, lint, compile only)
 	@bash scripts/repo-health.sh --fast
 

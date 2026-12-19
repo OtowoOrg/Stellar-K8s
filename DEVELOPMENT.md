@@ -507,6 +507,8 @@ make regenerate    # Regenerate all derived artifacts (CRDs, API docs, OLM bundl
 ```bash
 make flux-validate          # Render and validate the Flux manifests in examples/flux
 make flux-sync KUSTOMIZATION=<name>  # Reconcile a Flux Kustomization (add NAMESPACE=<ns>)
+make argocd-sync APP=<application>   # Sync an Argo CD Application (see docs/gitops/argocd.md)
+make helm-lint              # Strict Helm lint of charts/stellar-operator (warnings fail)
 make cost-estimate          # Print the monthly cost estimate per deployment profile
 make cost-estimate-check    # Validate the cost model in config/cost-estimate.yaml
 make capacity-plan          # Summarise the capacity planning configuration

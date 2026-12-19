@@ -51,6 +51,9 @@ Production-grade Stellar infrastructure on Kubernetes. This directory contains a
 - [Cross-Cloud Failover](cross-cloud-failover.md)
 - [Pod Disruption Budgets](pod-disruption-budget.md)
 - [Backup Verification](backup-verification.md)
+- [Capacity Planning](capacity-planning.md)
+- [Capacity Planning & Storage Scaling Calculator Guide](operations/capacity-planning.md)
+- [Cost Estimate](cost-estimate.md)
 - [Operations Runbook](operations/index.md)
 - [Incident Response](operations/incident-response.md)
 
@@ -122,6 +125,7 @@ Production-grade Stellar infrastructure on Kubernetes. This directory contains a
 - [Fuzzing](fuzzing.md)
 - [Docker Compose → Kubernetes Migration](docker-compose-to-kubernetes-migration.md)
 - [First-Class Issue Types](first-class-issues.md)
+- [Issue Label Review](development/issue-label-review.md)
 
 ## Reference
 

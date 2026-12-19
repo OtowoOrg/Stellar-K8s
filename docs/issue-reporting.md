@@ -22,6 +22,7 @@ Select the template that best matches your report:
 | **Epic** | A larger, multi-part effort spanning several issues |
 | **Maintenance / chore** | Dependency bumps, refactors, CI improvements |
 | **Support / question** | You're stuck and need guidance |
+| **Stellar Wave Issue** | Structured issue opened by a contributor in the Stellar Wave program |
 
 Each template is a *first-class issue type* with a fixed title prefix and a
 fixed set of labels. The mapping is declared in

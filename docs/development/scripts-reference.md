@@ -62,7 +62,7 @@ make docs-ci-build               # strict MkDocs build, same as the docs CI job
 
 | Script | Purpose | Invocation |
 | --- | --- | --- |
-| [`issue_template_lint.py`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/scripts/issue_template_lint.py) | Lints GitHub Issue Forms in `.github/ISSUE_TEMPLATE/`: required keys, `body` field types, and `config.yml` shape. | `make issue-template-lint` (`python3 scripts/issue_template_lint.py`) |
+| [`issue_template_lint.py`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/scripts/issue_template_lint.py) | Lints GitHub Issue Forms in `.github/ISSUE_TEMPLATE/` (required keys, `body` field types, `config.yml` shape) and validates the first-class issue type registry in `.github/issue-types.yml`. | `make issue-template-lint`, `make issue-types-check` (`python3 scripts/issue_template_lint.py [--registry-only]`) |
 | [`check-shell-safety.py`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/scripts/check-shell-safety.py) | Static analysis gate for unsafe shell patterns (unguarded `rm -rf`, `eval`, `curl \| bash`, missing strict mode). | `make shell-safety`, `make test-shell-safety` |
 | [`check-secrets.sh`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/scripts/check-secrets.sh) | Secret-handling audit across the repository; `--report` never fails. | `bash scripts/check-secrets.sh [--report]` |
 | [`trivy-fs.sh`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/scripts/trivy-fs.sh) | Local Trivy filesystem + IaC scan mirroring the `vulnerability-scan.yml` CI jobs; advisory only, never fails the build. Needs `trivy`. | `bash scripts/trivy-fs.sh [--severity HIGH,CRITICAL] [--fs-only\|--config-only]` |
@@ -139,6 +139,13 @@ make docs-ci-build               # strict MkDocs build, same as the docs CI job
 | [`soak-test.sh`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/scripts/soak-test.sh) | Long-running stability test: samples operator memory over `SOAK_DURATION` seconds and fails on RSS growth beyond the threshold. Needs a cluster. | `OPERATOR_NAMESPACE=stellar-system SOAK_DURATION=3600 ./scripts/soak-test.sh` |
 | [`run-chaos-drill.sh`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/scripts/run-chaos-drill.sh) | Runs a single chaos drill (`DRILL_TYPE`, `DURATION`, `TARGET`, `NAMESPACE`, or the same values as positional arguments) and writes a JSON result. Needs a cluster. | `./scripts/run-chaos-drill.sh node-kill 60 validator stellar-chaos` |
 | [`aggregate-chaos-results.sh`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/scripts/aggregate-chaos-results.sh) | Aggregates recorded drill results into `RESULTS.md`; exits non-zero if a drill missed its RTO target. | `./scripts/aggregate-chaos-results.sh [results-dir]` |
+
+## Cost and capacity planning
+
+| Script | Purpose | Invocation |
+| --- | --- | --- |
+| [`cost-estimate.py`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/scripts/cost-estimate.py) | Computes monthly cost estimates per deployment profile from `config/cost-estimate.yaml`; `--check` validates the model, `--profile` selects a profile, `--discount` applies a savings strategy, `--format json` emits machine-readable output. | `make cost-estimate`, `make cost-estimate-check`, `python3 scripts/cost-estimate.py [--config PATH] [--profile NAME] [--discount NAME] [--format table\|json] [--check]` |
+| [`capacity-plan.py`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/scripts/capacity-plan.py) | Validates `config/capacity-planning.yaml` (forecast parameters, dimensions, operator sizing, ledger growth) and prints a summary with derived alert thresholds. | `make capacity-plan`, `make capacity-plan-check`, `python3 scripts/capacity-plan.py [--config PATH] [--format table\|json] [--check]` |
 
 ## CI-only scripts (`scripts/ci/`)
 

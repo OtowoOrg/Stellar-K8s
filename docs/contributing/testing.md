@@ -36,3 +36,31 @@ make check-api-docs
 
 `make check-stale-docs` flags documentation that has fallen behind the
 source code. Update the page or the code so they agree again.
+
+## Release notes
+
+Release notes are generated from the commit history since the previous
+tag. Preview them locally before tagging so the published notes are
+accurate:
+
+```bash
+make release-notes
+```
+
+This invokes `scripts/generate-release-notes.sh`, which groups merged
+pull requests and commits by type and writes the notes to stdout. To
+preview notes for a specific range, pass the range to the script
+directly:
+
+```bash
+scripts/generate-release-notes.sh v0.1.0..HEAD
+```
+
+When a tag is pushed, the release workflow runs the same script and
+publishes the generated notes as the GitHub release body. Do not edit
+the published notes by hand — fix the commit or PR title and re-run the
+workflow instead.
+
+See [Releasing](../releasing.md) for the full tagging and release
+process, and [Contributing](index.md) for commit and PR title
+conventions that feed into the generated notes.

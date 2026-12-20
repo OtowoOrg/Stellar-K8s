@@ -38,6 +38,8 @@
 # Options:
 #   --chart-path PATH      Path to chart directory (default: charts/stellar-operator)
 #   --bump-override TYPE   Force bump type: major | minor | patch
+#   --version VERSION      Set an explicit target version (e.g. 1.2.3); skips
+#                          conventional-commit analysis and is validated
 #   --output-env           Write outputs to $GITHUB_OUTPUT (GitHub Actions mode)
 #   --dry-run              Print result but do not modify Chart.yaml
 #   --since REF            Analyze commits since REF instead of last chart tag
@@ -56,9 +58,13 @@ set -euo pipefail
 # ── Defaults ──────────────────────────────────────────────────────────────────
 CHART_PATH="charts/stellar-operator"
 BUMP_OVERRIDE=""
+EXPLICIT_VERSION=""
 OUTPUT_ENV=false
 DRY_RUN=false
 SINCE_REF=""
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SEMVER_GATE="${SCRIPT_DIR}/semver_gate.py"
+VERSIONS_LIB="${SCRIPT_DIR}/lib/versions.sh"
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 log()  { echo "[bump-chart-version] $*" >&2; }
@@ -90,15 +96,26 @@ semver_bump() {
 # ── Argument parsing ──────────────────────────────────────────────────────────
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --chart-path)    CHART_PATH="$2";    shift 2 ;;
-    --bump-override) BUMP_OVERRIDE="$2"; shift 2 ;;
-    --output-env)    OUTPUT_ENV=true;    shift   ;;
-    --dry-run)       DRY_RUN=true;       shift   ;;
-    --since)         SINCE_REF="$2";     shift 2 ;;
+    --chart-path)    CHART_PATH="$2";        shift 2 ;;
+    --bump-override) BUMP_OVERRIDE="$2";     shift 2 ;;
+    --version)       EXPLICIT_VERSION="$2";  shift 2 ;;
+    --output-env)    OUTPUT_ENV=true;        shift   ;;
+    --dry-run)       DRY_RUN=true;           shift   ;;
+    --since)         SINCE_REF="$2";         shift 2 ;;
     -h|--help)       usage ;;
     *)               die "Unknown argument: $1. Use --help for usage." ;;
   esac
 done
+
+# ── Optional: source shared version helpers (scripts/lib/versions.sh) ────────
+# The library is optional so the script keeps working standalone; when present
+# we reuse its semver helpers instead of duplicating logic.
+if [[ -f "$VERSIONS_LIB" ]]; then
+  # shellcheck source=lib/versions.sh
+  # shellcheck disable=SC1090
+  source "$VERSIONS_LIB"
+  log "Loaded version helpers from $VERSIONS_LIB"
+fi
 
 # ── Validate chart path ───────────────────────────────────────────────────────
 CHART_YAML="${CHART_PATH}/Chart.yaml"
@@ -246,8 +263,30 @@ if [[ -n "$BUMP_OVERRIDE" ]]; then
 fi
 
 # ── Calculate new version ─────────────────────────────────────────────────────
-NEW_VERSION=$(semver_bump "$CURRENT_VERSION" "$BUMP_TYPE")
-log "Bump type: $BUMP_TYPE → new version: $NEW_VERSION"
+if [[ -n "$EXPLICIT_VERSION" ]]; then
+  # Explicit target version wins over conventional-commit analysis.
+  NEW_VERSION="${EXPLICIT_VERSION#v}"
+  BUMP_TYPE="explicit"
+  HAS_CHANGES="true"
+  log "Using explicit target version: $NEW_VERSION"
+else
+  NEW_VERSION=$(semver_bump "$CURRENT_VERSION" "$BUMP_TYPE")
+  log "Bump type: $BUMP_TYPE → new version: $NEW_VERSION"
+fi
+
+# ── Validate the resulting version with scripts/semver_gate.py ────────────────
+if [[ -f "$SEMVER_GATE" ]]; then
+  if command -v python3 >/dev/null 2>&1; then
+    if ! python3 "$SEMVER_GATE" --version "$NEW_VERSION" >/dev/null 2>&1; then
+      die "Version '${NEW_VERSION}' rejected by ${SEMVER_GATE}"
+    fi
+    log "Version ${NEW_VERSION} validated by semver_gate.py"
+  else
+    log "python3 not found — skipping semver_gate.py validation"
+  fi
+else
+  log "semver_gate.py not found at ${SEMVER_GATE} — skipping validation"
+fi
 
 # ── Apply to Chart.yaml (unless dry-run or none) ──────────────────────────────
 if [[ "$DRY_RUN" == "false" && "$BUMP_TYPE" != "none" && "$HAS_CHANGES" == "true" ]]; then
@@ -282,7 +321,7 @@ if [[ "$OUTPUT_ENV" == "true" ]]; then
     echo "bump_type=${BUMP_TYPE}"
     echo "current_version=${CURRENT_VERSION}"
     echo "new_version=${NEW_VERSION}"
-    echo "chart_tag=${CHART_TAG:-}"
+    echo "chart_tag=${NEW_CHART_TAG}"
     echo "has_changes=${HAS_CHANGES}"
     # Multiline output — use heredoc delimiter
     echo "changelog_entry<<CHANGELOG_EOF"
@@ -304,6 +343,7 @@ else
   New version     : ${NEW_VERSION}
   New chart tag   : ${NEW_CHART_TAG}
   Has changes     : ${HAS_CHANGES}
+  Dry run         : ${DRY_RUN}
 
 --- Changelog entry ---
 ${CHANGELOG_ENTRY:-<no releasable changes>}

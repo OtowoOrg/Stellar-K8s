@@ -382,6 +382,9 @@ health: ## Run common repository health checks (format, lint, test, docs, links)
 repo-health: ## Run the repository health check script
 	@bash scripts/repo-health.sh
 
+governance-check: ## Verify CODEOWNERS, SECURITY.md, CONTRIBUTING.md, branch-protection docs exist and are documented (#2096-#2099)
+	@test -f .github/CODEOWNERS && test -f SECURITY.md && test -f CONTRIBUTING.md && test -f docs/branch-protection.md && grep -q 'repository-governance.md' mkdocs.yml && echo 'governance files: OK'
+
 health-fast: ## Fast health gate (format, lint, compile only)
 	@bash scripts/repo-health.sh --fast
 

@@ -36,3 +36,44 @@ make check-api-docs
 
 `make check-stale-docs` flags documentation that has fallen behind the
 source code. Update the page or the code so they agree again.
+
+## Repository hardening
+
+The repository ships four hardening targets that mirror the release
+pipeline. Run them locally before opening a PR that touches dependencies,
+the Helm chart, or release metadata.
+
+| Target | Command | Script | CI job |
+| --- | --- | --- | --- |
+| Dependency audit | `make audit` | `scripts/dep-gate.sh` | `release.yml` dependency-audit |
+| Vulnerability scan | `make vuln-scan` | `scripts/trivy-fs.sh` | `release.yml` vuln-scan |
+| Release notes | `make release-notes` | `scripts/generate-release-notes.sh` | `release.yml` release job |
+| Version bump | `make bump-version` | `scripts/bump-chart-version.sh`, `scripts/tag-release.sh`, `scripts/tag-chart.sh` | `release.yml` helm job |
+
+### Usage notes
+
+- **`make audit`** runs `cargo audit` against the workspace using the
+  policy in `.cargo/audit.toml`. Advisories are ignored **only** through
+  `.cargo/audit.toml` — do not add ad-hoc `--ignore` flags to scripts or
+  CI. Every entry in that file should carry a comment explaining why the
+  advisory does not apply and when it can be removed.
+- **`make vuln-scan`** runs a Trivy filesystem scan via
+  `scripts/trivy-fs.sh`. Trivy findings are **advisory**: they are
+  reported for triage and do not fail the build. Triage genuine issues
+  into follow-up work rather than silencing them.
+- **`make release-notes`** generates the release notes body from merged
+  changes using `scripts/generate-release-notes.sh`. Review the output
+  before publishing; the same script feeds the `release.yml` release job.
+- **`make bump-version`** updates the chart version with
+  `scripts/bump-chart-version.sh` and is paired with the tagging helpers
+  `scripts/tag-release.sh` and `scripts/tag-chart.sh`. The `helm` job in
+  `release.yml` performs the same steps in CI, so a local run should
+  leave the working tree in the state CI expects.
+
+### Cross-references
+
+- Dependency and vulnerability policy: see the audit configuration in
+  `.cargo/audit.toml` and the scan script in `scripts/trivy-fs.sh`.
+- Release process: see the release workflow in `.github/workflows/release.yml`.
+- Link integrity for any docs you add alongside these targets is covered
+  by `make link-integrity` and the strict `mkdocs build --strict` above.

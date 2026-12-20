@@ -46,3 +46,11 @@ Use this checklist before merging any Pull Request (PR) that touches code, scrip
 
 - [ ] **Conventional Commits**: Commit messages must follow the [Conventional Commits](https://www.conventionalcommits.org/) specification (e.g., `feat: ...`, `fix: ...`, `docs: ...`).
 - [ ] **DCO Sign-off**: Every commit must be signed off with the Developer Certificate of Origin (DCO) using `git commit -s` (resulting in a `Signed-off-by: Name <email>` footer).
+
+---
+
+## 6. Repository Hygiene Notes
+
+- [Topic 42: CODEOWNERS & Ownership Rules](repo-hygiene-topic-42.md)
+- [Topic 43: Documentation & Navigation Hygiene](repo-hygiene-topic-43.md)
+- [Topic 44: Pull Request & Issue Tracking Hygiene](repo-hygiene-topic-44.md)

@@ -30,7 +30,6 @@
 /charts/                       @stellar-k8s-maintainers @devops-team
 /charts/**/*.md                @stellar-k8s-maintainers @devops-team @docs-team
 /scripts/                      @devops-team
-/.cargo/                       @stellar-k8s-maintainers
 /Makefile                      @stellar-k8s-maintainers @devops-team
 
 # ==============================================================================
@@ -180,12 +179,9 @@
 # ==============================================================================
 # CONFIGURATION MANAGEMENT
 # ==============================================================================
-/src/config.rs                 @stellar-k8s-maintainers
-/src/config_mgmt/              @stellar-k8s-maintainers
-/src/config_reload.rs          @stellar-k8s-maintainers
-/src/progressive_config.rs     @stellar-k8s-maintainers
-/src/feature_flags.rs          @stellar-k8s-maintainers
-/src/flag_bundle.rs            @stellar-k8s-maintainers
+# Other config paths fall back to the default `* @stellar-k8s-maintainers` rule.
+# Keep `/config/` explicit because it contains Markdown files that would
+# otherwise match the earlier `*.md` rule above.
 /config/                       @stellar-k8s-maintainers
 
 # ==============================================================================
@@ -231,9 +227,6 @@ RELEASE_CHECKLIST.md           @stellar-k8s-maintainers @docs-team
 # ==============================================================================
 # BUILD & DEPENDENCIES
 # ==============================================================================
-Cargo.toml                     @stellar-k8s-maintainers
-Cargo.lock                     @stellar-k8s-maintainers
-/build.rs                      @stellar-k8s-maintainers
 /deny.toml                     @security-team
 /requirements.txt              @devops-team
 /.github/workflows/dependency-review.yml @security-team
@@ -243,4 +236,3 @@ Cargo.lock                     @stellar-k8s-maintainers
 # ==============================================================================
 LICENSE                        @stellar-k8s-maintainers @legal-team
 THIRD_PARTY_LICENSES.md        @stellar-k8s-maintainers @legal-team @docs-team
-/.github/CODEOWNERS            @stellar-k8s-maintainers

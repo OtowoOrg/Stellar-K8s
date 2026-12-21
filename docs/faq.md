@@ -636,18 +636,18 @@ See [Archive Pruning](./archive-pruning.md) and [Proactive Disk Scaling](./proac
 
 **1. Prerequisites and operator installation.** Work through the [Getting Started](./getting-started/index.md) track: [Prerequisites](./getting-started/prerequisites.md) → [Installation](./getting-started/installation.md) → [Quick Start](./getting-started/quick-start.md). You need a Kubernetes 1.28+ cluster, kubectl, and Helm 3.x.
 
-**2. Create the seed secret.** Generate a keypair and store the secret seed in Kubernetes (never commit seeds or put them in the manifest):
+**2. Create the seed secret.** Generate a keypair and store the secret seed in Kubernetes (never commit seeds or put them in the manifest). The operator expects the `STELLAR_CORE_SEED` key; see the [seed-secret setup](./getting-started/testnet-validator-quickstart.md#2-store-the-seed-in-a-kubernetes-secret):
 
 ```bash
 docker run --rm stellar/stellar-core:latest stellar-core gen-seed
 kubectl create secret generic validator-seed-testnet \
-  --from-literal=seed='SBXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX' \
+  --from-literal=STELLAR_CORE_SEED='S...' \
   -n stellar
 ```
 
 For KMS/Vault-backed seed handling and rotation, see [Secrets Management](./secret-management-kms.md).
 
-**3. Apply the example manifest.** Use [`examples/validator-testnet.yaml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/examples/validator-testnet.yaml) as-is for your first boot — it is the canonical source for Testnet defaults (`network: testnet` selects the SDF Test Network passphrase and default history archives, with balanced 500m/1Gi requests and 100Gi storage):
+**3. Apply the example manifest.** Use [`examples/validator-testnet.yaml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/examples/validator-testnet.yaml) as-is for your first boot. Its `network: testnet` setting selects the network passphrase and default history archives; see [Testnet Onboarding](./getting-started/testnet-onboarding.md#what-is-testnet) for network details.
 
 ```bash
 kubectl apply -f examples/validator-testnet.yaml
@@ -670,7 +670,7 @@ kubectl exec -n stellar <validator-pod> -- curl -s http://localhost:11626/info
 - Full testnet onboarding guide (prerequisites to a running node): [Testnet Onboarding](./getting-started/testnet-onboarding.md)
 - Step-by-step walkthrough with screenshots of each check: [Deploy a Testnet Validator](./tutorials/deploy-testnet-validator.md)
 - Full deployment guide (quorum sets, archives, production options): [Validator Deployment Guide](./deployment-guides/validator.md)
-- Two facts to keep straight from day one: network passphrases and seeds. The **passphrase is derived from your manifest's `network:` field — don't hardcode it** (`testnet` → `Test SDF Network ; September 2015`, `mainnet` → `Public Global Stellar Network ; September 2015`); see [Network Isolation](./network-isolation.md) for why cross-network mixing is dangerous. **Seeds are always referenced via `validatorConfig.seedSecretRef`** pointing at a Kubernetes Secret, as in step 2 above — the [API reference for `seedSecretRef`](./api-reference.md) covers the field's exact behavior.
+- Two facts to keep straight from day one: network passphrases and seeds. The **passphrase is derived from your manifest's `network:` field — don't hardcode it**; see [Network Isolation](./network-isolation.md) for why cross-network mixing is dangerous. **Seeds are always referenced via `validatorConfig.seedSecretRef`** pointing at a Kubernetes Secret, as in step 2 above — the [API reference for `seedSecretRef`](./api-reference.md) covers the field's exact behavior.
 - Testnet firewall notes (outbound peer ports) live in the [Network Configuration Guide](./networking/index.md)
 
 ---

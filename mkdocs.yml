@@ -383,6 +383,9 @@ nav:
     - Setup Prerequisites: development/setup-prerequisites.md
     - Command Matrix Tests: development/command-matrix.md
     - Makefile Refactoring: development/makefile-refactoring.md
+    - Hygiene Topic 45 (CI Cache Keys): development/repo-hygiene-topic-45.md
+    - Hygiene Topic 46 (Config Samples & YAML): development/repo-hygiene-topic-46.md
+    - Hygiene Topic 47 (Stale TODOs & CRD Drift): development/repo-hygiene-topic-47.md
     - Issue Label Review: development/issue-label-review.md
     - Unreachable Modules Check: unreachable-modules-check.md
     - Semantic Versioning Gate: semver-gate.md

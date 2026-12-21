@@ -30,6 +30,11 @@ on:
   schedule:
     - cron: "0 8 * * 1" # Mondays 08:00 UTC — weekly hygiene
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only log what would be deleted (manual runs default to true; scheduled runs always delete)"
+        type: boolean
+        default: true
 
 # Least privilege: listing and deleting workflow artifacts requires the
 # `actions` scope (write includes read). Nothing else is granted.
@@ -46,6 +51,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RETENTION_DAYS: "30"
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
           # Workflows whose artifacts must survive cleanup (release binaries,
           # chart publishing, provenance/SBOM, security evidence, and reports
           # explicitly uploaded with retention-days > 30).
@@ -69,6 +75,7 @@ jobs:
 
           echo "Repository      : ${GITHUB_REPOSITORY}"
           echo "Retention       : ${RETENTION_DAYS} days"
+          echo "Dry run         : ${DRY_RUN}"
           echo "Cutoff (UTC)    : $(date -u -d "@${cutoff_epoch}" +%Y-%m-%dT%H:%M:%SZ)"
           echo "Now (UTC)       : $(date -u -d "@${now_epoch}" +%Y-%m-%dT%H:%M:%SZ)"
 
@@ -149,7 +156,10 @@ jobs:
             fi
 
             age_days=$(( (now_epoch - created_epoch) / 86400 ))
-            if gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}" > /dev/null; then
+            if [[ "${DRY_RUN}" == "true" ]]; then
+              deleted=$(( deleted + 1 ))
+              echo "WOULD DELETE     : '${name}' (id=${id}, age=${age_days}d, workflow=${workflow_path})"
+            elif gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}" > /dev/null; then
               deleted=$(( deleted + 1 ))
               echo "DELETE (>30d)    : '${name}' (id=${id}, age=${age_days}d, workflow=${workflow_path})"
             else
@@ -161,7 +171,7 @@ jobs:
           echo ""
           echo "=== Artifact cleanup summary (${GITHUB_REPOSITORY}) ==="
           echo "  Scanned            : ${scanned}"
-          echo "  Deleted (>${RETENTION_DAYS}d)   : ${deleted}"
+          echo "  Deleted (>${RETENTION_DAYS}d)   : ${deleted}$([[ "${DRY_RUN}" == "true" ]] && echo " (dry run: nothing deleted)")"
           echo "  Kept (<${RETENTION_DAYS}d)      : ${kept_young}"
           echo "  Kept (essential)   : ${kept_essential}"
           echo "  Kept (unknown)     : ${kept_unknown}"

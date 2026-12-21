@@ -399,6 +399,7 @@ nav:
     - Dependency Upgrade Validation: dependency-upgrade-validation.md
     - Release Process: release-process.md
     - Registry Pruning: registry-pruning.md
+    - Artifact Cleanup: artifact-cleanup.md
     - Branch Protection: branch-protection.md
     - Repository Governance Files: repository-governance.md
     - Developer Experience Platform: developer-experience-platform.md

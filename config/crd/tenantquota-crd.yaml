@@ -29,10 +29,12 @@ spec:
         description: Auto-generated derived type for TenantQuotaSpec via `CustomResource`
         properties:
           spec:
+            # yamllint disable rule:line-length
             description: |-
               One node of the quota tree. Leaves own namespaces; interior nodes group children.
 
               Semantics: `guaranteed` is protected from preemption; usage above it is elastic (borrowed) up to `max` and reclaimable. An interior node's guarantee defaults to the sum of its children's and must not be lower. A child's `max` must not exceed its parent's. Unset `max` means "bounded only by the parent/cluster".
+            # yamllint enable rule:line-length
             properties:
               guaranteed:
                 default: {}

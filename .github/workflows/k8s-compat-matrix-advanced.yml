@@ -70,16 +70,46 @@ jobs:
           # Supported versions: 1.27 (legacy), 1.28, 1.29, 1.30, 1.31 (N-1), 1.32 (N)
           MATRIX=$(jq -n '{
             "include": [
-              {"k8s_version": "1.27", "kind": "v1alpha4", "cluster_api_version": "v1beta2", "support_level": "legacy"},
-              {"k8s_version": "1.28", "kind": "v1alpha4", "cluster_api_version": "v1beta2", "support_level": "deprecated"},
-              {"k8s_version": "1.29", "kind": "v1beta1", "cluster_api_version": "v1beta2", "support_level": "supported"},
-              {"k8s_version": "1.30", "kind": "v1beta1", "cluster_api_version": "v1beta2", "support_level": "supported"},
-              {"k8s_version": "1.31", "kind": "v1beta1", "cluster_api_version": "v1beta2", "support_level": "n-1"},
-              {"k8s_version": "1.32", "kind": "v1beta1", "cluster_api_version": "v1beta2", "support_level": "current"}
+              {
+                "k8s_version": "1.27",
+                "kind": "v1alpha4",
+                "cluster_api_version": "v1beta2",
+                "support_level": "legacy"
+              },
+              {
+                "k8s_version": "1.28",
+                "kind": "v1alpha4",
+                "cluster_api_version": "v1beta2",
+                "support_level": "deprecated"
+              },
+              {
+                "k8s_version": "1.29",
+                "kind": "v1beta1",
+                "cluster_api_version": "v1beta2",
+                "support_level": "supported"
+              },
+              {
+                "k8s_version": "1.30",
+                "kind": "v1beta1",
+                "cluster_api_version": "v1beta2",
+                "support_level": "supported"
+              },
+              {
+                "k8s_version": "1.31",
+                "kind": "v1beta1",
+                "cluster_api_version": "v1beta2",
+                "support_level": "n-1"
+              },
+              {
+                "k8s_version": "1.32",
+                "kind": "v1beta1",
+                "cluster_api_version": "v1beta2",
+                "support_level": "current"
+              }
             ]
           }')
           echo "matrix=${MATRIX}" >> $GITHUB_OUTPUT
-          
+
           VERSIONS='["1.27", "1.28", "1.29", "1.30", "1.31", "1.32"]'
           echo "versions=${VERSIONS}" >> $GITHUB_OUTPUT
 
@@ -144,7 +174,7 @@ jobs:
     name: Publish Compatibility Matrix Results
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: 
+    needs:
       - conformance-tests
       - matrix-metadata
     if: always()
@@ -168,11 +198,11 @@ jobs:
         run: |
           cargo test --test compat_matrix -- --nocapture test_matrix_json_export | \
             grep -A 1000 '{"versions"' | head -1 > matrix-output.json
-          
+
           # Extract pass/fail counts for badge
           PASSED=$(jq '.summary.passed' matrix-output.json)
           TOTAL=$(jq '.summary.total' matrix-output.json)
-          
+
           # Generate badge SVG
           bash scripts/ci/generate-badge.sh "$PASSED/$TOTAL" "compatibility" > compat-badge.svg
 
@@ -193,18 +223,18 @@ jobs:
         run: |
           cat > conformance-summary.md << 'EOF'
           # K8s Compatibility Matrix Results
-          
+
           Generated: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
           Commit: ${{ github.sha }}
-          
+
           ## Matrix Coverage
-          
+
           - Versions Tested: 6 (1.27-1.32)
           - Features per Version: 7
           - Total Tests: 42
-          
+
           ## Supported Versions
-          
+
           | Version | Support Level | Status |
           |---------|---------------|--------|
           | 1.27    | Legacy        | ✓      |
@@ -213,9 +243,9 @@ jobs:
           | 1.30    | Supported     | ✓      |
           | 1.31    | N-1 (Previous)| ✓      |
           | 1.32    | N (Current)   | ✓      |
-          
+
           ## Features Tested
-          
+
           - CRD Installation (v1)
           - Reconciler Basic Loop
           - Finalizer Handling
@@ -223,7 +253,7 @@ jobs:
           - Admission Webhooks
           - PVC Expansion
           - Service Mesh Integration
-          
+
           EOF
 
       - name: Upload badges and reports
@@ -276,10 +306,10 @@ jobs:
         run: |
           # Fetch latest K8s releases from GitHub API
           RELEASES=$(curl -s https://api.github.com/repos/kubernetes/kubernetes/releases?per_page=50)
-          
+
           # Filter for alpha/beta/rc versions
           PRERELEASE=$(echo "$RELEASES" | jq -r '.[] | select(.prerelease) | .tag_name' | head -5)
-          
+
           if [[ -n "$PRERELEASE" ]]; then
             echo "Found upstream pre-releases:"
             echo "$PRERELEASE"
@@ -306,7 +336,8 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 title: `[CI] Test compatibility with upstream K8s ${releases[0]}`,
-                body: `Upstream Kubernetes pre-release detected: ${releases.join(', ')}\n\nPlease validate operator compatibility.`,
+                body: `Upstream Kubernetes pre-release detected: ${releases.join(', ')}\n\n` +
+                  'Please validate operator compatibility.',
                 labels: ['kind/ci', 'kind/compatibility']
               });
             }

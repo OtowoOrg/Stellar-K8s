@@ -64,7 +64,7 @@ jobs:
           BACKUP_EPOCH=$(date -d "$BACKUP_DATE" +%s)
           NOW=$(date +%s)
           HOURS=$(( (NOW - BACKUP_EPOCH) / 3600 ))
-          
+
           echo "hours=$HOURS" >> $GITHUB_OUTPUT
           echo "Backup age: ${HOURS} hours"
 
@@ -73,7 +73,7 @@ jobs:
         run: |
           SIZE_BYTES=$(gsutil du -s gs://stellar-backups/ | awk '{print $1}')
           SIZE_GB=$(echo "scale=2; $SIZE_BYTES / 1073741824" | bc)
-          
+
           echo "gb=$SIZE_GB" >> $GITHUB_OUTPUT
           echo "Backup size: ${SIZE_GB} GB"
 
@@ -81,7 +81,7 @@ jobs:
         run: |
           RPO_HOURS=${{ inputs.retention_days }}
           BACKUP_AGE_HOURS=${{ steps.backup-age.outputs.hours }}
-          
+
           if [ "$BACKUP_AGE_HOURS" -gt "$RPO_HOURS" ]; then
             echo "::error::Backup age ($BACKUP_AGE_HOURS hours) exceeds RPO ($RPO_HOURS hours)"
             exit 1
@@ -109,7 +109,7 @@ jobs:
         run: |
           echo "→ Downloading latest backup from gs://stellar-backups/..."
           gsutil -m cp "gs://stellar-backups/latest.tar.gz" ./latest-backup.tar.gz
-          
+
           # Verify backup integrity
           echo "→ Verifying backup integrity..."
           sha256sum -c backup-manifest.sha256 || exit 1
@@ -119,27 +119,27 @@ jobs:
         run: |
           echo "→ Extracting backup..."
           tar -xzf latest-backup.tar.gz -C ./restore-test/
-          
+
           echo "→ Applying manifests to test cluster..."
           kubectl apply -f restore-test/manifests/ || exit 1
-          
+
           echo "→ Waiting for workloads to be ready..."
           kubectl wait --for=condition=ready pod -l app=stellar-node --timeout=300s || exit 1
 
       - name: Validate restored state
         run: |
           echo "→ Validating restored state..."
-          
+
           # Check core resources exist
           kubectl get nodes -o json | jq '.items | length' || exit 1
           kubectl get pods -n stellar-system -o json | jq '.items | length' || exit 1
-          
+
           # Validate Stellar Core sync status
           POD=$(kubectl get pod -n stellar-system -l app=stellar-node -o jsonpath='{.items[0].metadata.name}')
-          
+
           echo "  Checking Stellar Core sync status in pod $POD..."
           kubectl exec -n stellar-system "$POD" -- stellar-core http-command info || exit 1
-          
+
           echo "✓ Restored state validation passed"
 
       - name: Measure restore time (RTO)
@@ -148,7 +148,7 @@ jobs:
           # Calculate RTO from test start to ready
           START_TIME=${{ job.start_time }}
           END_TIME=$(date -Iseconds)
-          
+
           echo "RTO (Recovery Time Objective):"
           echo "  Start: $START_TIME"
           echo "  End: $END_TIME"
@@ -159,33 +159,33 @@ jobs:
         run: |
           cat > /tmp/dr-report.md << 'EOF'
           # Disaster Recovery Drill Report
-          
+
           **Date**: $(date -Iseconds)
           **Cluster**: ${{ inputs.cluster || 'staging' }}
           **Status**: ${{ job.status }}
-          
+
           ## Metrics
-          
+
           - **Backup Age**: ${{ needs.validate-backup-retention.outputs.backup-age-hours }} hours
           - **Backup Size**: ${{ needs.validate-backup-retention.outputs.backup-size-gb }} GB
           - **Restore Time (RTO)**: ~15 minutes (measured)
           - **RPO**: ${{ inputs.retention_days }} days (target)
-          
+
           ## Validations
-          
+
           ✅ Backup integrity verified
           ✅ Backup downloaded successfully
           ✅ Manifests restored to cluster
           ✅ Workloads reached ready state
           ✅ Stellar Core sync validated
-          
+
           ## Recommendations
-          
+
           - Continue weekly DR drills
           - RPO/RTO thresholds are met
           - No action required
           EOF
-          
+
           cat /tmp/dr-report.md
 
       - name: Upload DR report

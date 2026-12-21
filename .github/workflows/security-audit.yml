@@ -15,7 +15,7 @@ jobs:
   security-audit:
     name: Security Audit
     runs-on: ubuntu-latest
-    
+
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7
@@ -47,7 +47,7 @@ jobs:
         mkdir -p security/sbom
         cargo tree --format "{p} {l}" > security/sbom/dependencies.txt
         cargo deny list --format json > security/sbom/licenses.json 2>/dev/null || true
-        
+
     - name: Upload SBOM artifacts
       uses: actions/upload-artifact@v7
       with:
@@ -66,7 +66,7 @@ jobs:
           echo "❌ Dependency policy violations found" >> $GITHUB_STEP_SUMMARY
         fi
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "### Vulnerability Scan" >> $GITHUB_STEP_SUMMARY  
+        echo "### Vulnerability Scan" >> $GITHUB_STEP_SUMMARY
         if cargo audit --quiet; then
           echo "✅ No known vulnerabilities detected" >> $GITHUB_STEP_SUMMARY
         else
@@ -81,45 +81,46 @@ jobs:
     name: Verify mTLS configuration (skips without a cluster)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+    - uses: actions/checkout@v7
 
-      # scripts/verify-mtls.sh skips (exit 0) when kubectl or a kubeconfig is
-      # absent, and exits non-zero when mTLS certs are not ready. That exit code
-      # propagates to this job result.
-      - name: Run mTLS verification (skips when no cluster is available)
-        run: make verify-mtls
+    # scripts/verify-mtls.sh skips (exit 0) when kubectl or a kubeconfig is
+    # absent, and exits non-zero when mTLS certs are not ready. That exit code
+    # propagates to this job result.
+    - name: Run mTLS verification (skips when no cluster is available)
+      run: make verify-mtls
 
-      # Exercise the no-cluster path deterministically: an empty KUBECONFIG has
-      # no current-context, so the script must report a skip (exit 0) rather
-      # than fail. A real verification failure still fails the step above.
-      - name: Verify graceful skip with an empty kubeconfig
-        env:
-          KUBECONFIG: ${{ runner.temp }}/empty-kubeconfig
-        run: |
-          : > "$KUBECONFIG"
-          make verify-mtls
+    # Exercise the no-cluster path deterministically: an empty KUBECONFIG has
+    # no current-context, so the script must report a skip (exit 0) rather
+    # than fail. A real verification failure still fails the step above.
+    - name: Verify graceful skip with an empty kubeconfig
+      env:
+        KUBECONFIG: ${{ runner.temp }}/empty-kubeconfig
+      run: |
+        : > "$KUBECONFIG"
+        make verify-mtls
   secret-rotation-check:
     name: Secret rotation check (skips without a cluster)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+    - uses: actions/checkout@v7
 
-      # Same guard as verify-mtls: skip (exit 0) when kubectl or a current
-      # context is absent; otherwise a dropped replica fails the job.
-      - name: Run secret rotation check (skips when no cluster is available)
-        run: |
-          if ! command -v kubectl >/dev/null 2>&1 || [[ -z "$(kubectl config current-context 2>/dev/null || true)" ]]; then
-            echo "⚠ No Kubernetes cluster configured — skipping secret rotation check"
-            exit 0
-          fi
-          make secret-rotation-check
+    # Same guard as verify-mtls: skip (exit 0) when kubectl or a current
+    # context is absent; otherwise a dropped replica fails the job.
+    - name: Run secret rotation check (skips when no cluster is available)
+      run: |
+        if ! command -v kubectl >/dev/null 2>&1 || \
+          [[ -z "$(kubectl config current-context 2>/dev/null || true)" ]]; then
+          echo "⚠ No Kubernetes cluster configured — skipping secret rotation check"
+          exit 0
+        fi
+        make secret-rotation-check
 
   supply-chain-security:
     name: Supply Chain Security
     runs-on: ubuntu-latest
     # Runs on schedule / workflow_dispatch with this workflow (PR cargo-audit
     # path lives in ci.yml).
-    
+
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7
@@ -146,7 +147,7 @@ jobs:
       id-token: write
       contents: read
       actions: read
-    
+
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7

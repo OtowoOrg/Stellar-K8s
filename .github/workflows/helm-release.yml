@@ -104,7 +104,8 @@ jobs:
           echo "### Helm Chart Release Decision" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           if [ "${{ needs.version-bump.outputs.has_changes }}" != "true" ]; then
-            echo "⏭️ **Skipped** — no releasable commits since last chart tag \`${{ needs.version-bump.outputs.chart_tag }}\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "⏭️ **Skipped** — no releasable commits since last chart tag" \
+              "\`${{ needs.version-bump.outputs.chart_tag }}\`" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "✅ **Proceeding** with \`${{ needs.version-bump.outputs.bump_type }}\` bump" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -308,5 +309,6 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "**Install:**" >> "$GITHUB_STEP_SUMMARY"
           echo "\`\`\`bash" >> "$GITHUB_STEP_SUMMARY"
-          echo "helm install stellar-operator oci://${{ env.OCI_REPO }}/${{ env.CHART_NAME }} --version ${NEW_VERSION}" >> "$GITHUB_STEP_SUMMARY"
+          echo "helm install stellar-operator oci://${{ env.OCI_REPO }}/${{ env.CHART_NAME }}" \
+            "--version ${NEW_VERSION}" >> "$GITHUB_STEP_SUMMARY"
           echo "\`\`\`" >> "$GITHUB_STEP_SUMMARY"

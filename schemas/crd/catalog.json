@@ -157,6 +157,12 @@
       "apiVersion": "stellar.org/v1alpha1"
     },
     {
+      "file": "TenantQuota-stellar.org-v1alpha1.json",
+      "source": "config/crd/tenantquota-crd.yaml",
+      "kind": "TenantQuota",
+      "apiVersion": "stellar.org/v1alpha1"
+    },
+    {
       "file": "ValidatorLeaderboard-stellar.org-v1alpha1.json",
       "source": "config/crd/validatorleaderboard-crd.yaml",
       "kind": "ValidatorLeaderboard",

@@ -34,7 +34,7 @@
 #
 # Test a metric value:
 #   kubectl get --raw \
-#     "/apis/custom.metrics.k8s.io/v1beta2/namespaces/stellar-system/stellarnodes.stellar.org/horizon/stellar_horizon_tps" \
+# "/apis/custom.metrics.k8s.io/v1beta2/namespaces/stellar-system/stellarnodes.stellar.org/horizon/stellar_horizon_tps" \
 #     | jq .
 ---
 apiVersion: apiregistration.k8s.io/v1

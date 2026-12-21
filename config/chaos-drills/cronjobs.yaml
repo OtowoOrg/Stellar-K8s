@@ -49,7 +49,7 @@ spec:
               readOnlyRootFilesystem: true
               capabilities:
                 drop:
-                  - ALL
+                - ALL
             env:
             - name: NAMESPACE
               value: "stellar"
@@ -109,7 +109,7 @@ spec:
               readOnlyRootFilesystem: true
               capabilities:
                 drop:
-                  - ALL
+                - ALL
             env:
             - name: NAMESPACE
               value: "stellar"
@@ -139,7 +139,7 @@ metadata:
     app: chaos-driller
 spec:
   accessModes:
-    - ReadWriteOnce
+  - ReadWriteOnce
   resources:
     requests:
       storage: 10Gi
@@ -184,7 +184,7 @@ spec:
               readOnlyRootFilesystem: true
               capabilities:
                 drop:
-                  - ALL
+                - ALL
             env:
             - name: NAMESPACE
               value: "stellar"

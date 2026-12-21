@@ -68,3 +68,5 @@ protected tags, referenced tags, child manifests and signatures of kept images a
 - The job has `contents: read` and `packages: write` only. The package must allow the repository
   to manage it (package settings, "Manage Actions access") for `GITHUB_TOKEN` to list and
   delete its versions.
+
+See also: [Artifact Cleanup](artifact-cleanup.md) for CI workflow artifacts.

@@ -90,6 +90,38 @@ bash scripts/check-secrets.sh  # Custom secret patterns
 make check-license-headers     # License header enforcement
 ```
 
+### Consolidated Security Review
+
+`make security-review` runs the full security review in a single pass. It is the
+recommended entry point before every release and for any security-sensitive
+change (RBAC, network policy, container image, secret handling, or dependency
+updates).
+
+```bash
+make security-review
+```
+
+The target runs the following checks and fails if any of them report a finding:
+
+| Check | Script | What it verifies |
+| ----- | ------ | ---------------- |
+| Secret scanning | `scripts/check-secrets.sh` | Stellar-specific secret patterns, shell echo hygiene, GitHub Actions secret safety, Dockerfile hygiene, Rust source literals |
+| Filesystem vulnerability scan | `scripts/trivy-fs.sh` | Known CVEs in dependencies, lockfiles, and configuration files |
+| RBAC audit | `examples/security/audit-rbac.sh` | Example manifests and RBAC rules follow least-privilege practices |
+
+When to run it:
+
+- **Pre-release**: before tagging a release, alongside `make security-all`
+- **Security-sensitive changes**: any PR touching RBAC, network policies, container
+  images, secret handling, or dependency manifests
+- **Locally**: before opening a PR that changes security-relevant configuration
+
+The same checks are enforced in CI: secret scanning via the Gitleaks workflow and
+`scripts/check-secrets.sh`, dependency and license policy via `cargo audit` /
+`cargo deny`, and container image scanning via
+[`container-image-security.yml`](.github/workflows/container-image-security.yml).
+See [Security Testing](#security-testing) for the individual commands.
+
 ### Build Security
 
 - **Hardened Profiles**: Security-optimized release builds
@@ -119,6 +151,9 @@ make check-license-headers     # License header enforcement
 ```bash
 # Run security audit
 make audit
+
+# Run the consolidated security review (pre-release / security-sensitive changes)
+make security-review
 
 # Check for outdated dependencies
 make security-scan
@@ -177,7 +212,11 @@ securityContext:
 ### Documentation
 
 - [Secret Scanning Script](./scripts/check-secrets.sh)
+- [Filesystem Vulnerability Scan](./scripts/trivy-fs.sh)
+- [RBAC Audit Script](./examples/security/audit-rbac.sh)
 - [Deny Configuration](./deny.toml)
+- [Container Image Security Workflow](./.github/workflows/container-image-security.yml)
+- [Dependency Updates Process](./docs/security/dependency-updates.md)
 
 ### Tools
 

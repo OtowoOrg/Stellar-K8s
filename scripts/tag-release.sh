@@ -38,7 +38,15 @@ PUSH=false
 DRY_RUN=false
 
 usage() {
-  sed -n '/^# Usage:/,/^# -----/p' "$0" | sed 's/^# \{0,1\}//' | sed '$d'
+  cat <<'EOF'
+Usage:
+  scripts/tag-release.sh <vX.Y.Z[-pre]> [OPTIONS]
+
+Options:
+  --push      Push the tag to origin after creating it
+  --dry-run   Run all checks and print the tag command without creating it
+  -h, --help  Show this help message
+EOF
 }
 
 die() {
@@ -67,7 +75,10 @@ done
 REPO_ROOT=$(git rev-parse --show-toplevel)
 cd "$REPO_ROOT"
 
+[[ -f "$CARGO_FILE" ]] || die "$CARGO_FILE not found in $REPO_ROOT"
+
 CARGO_VERSION=$(grep -m1 '^version' "$CARGO_FILE" | sed -E 's/^version *= *"([^"]+)".*/\1/')
+[[ -n "$CARGO_VERSION" ]] || die "could not read version from $CARGO_FILE"
 [[ "${TAG#v}" == "$CARGO_VERSION" ]] \
   || die "tag version '${TAG#v}' does not match $CARGO_FILE version '$CARGO_VERSION'"
 
@@ -77,8 +88,9 @@ BRANCH=$(git rev-parse --abbrev-ref HEAD)
 
 [[ -z "$(git status --porcelain)" ]] || die "working tree is not clean"
 
-git rev-parse -q --verify "refs/tags/$TAG" >/dev/null \
-  && die "tag '$TAG' already exists"
+if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null 2>&1; then
+  die "tag '$TAG' already exists"
+fi
 
 # ── Create ────────────────────────────────────────────────────────────────────
 echo "→ Tag:    $TAG"
@@ -86,7 +98,9 @@ echo "→ Commit: $(git rev-parse --short HEAD)"
 
 if [[ "$DRY_RUN" == true ]]; then
   echo "[dry-run] git tag -a $TAG -m \"Release $TAG\""
-  $PUSH && echo "[dry-run] git push origin $TAG"
+  if [[ "$PUSH" == true ]]; then
+    echo "[dry-run] git push origin $TAG"
+  fi
   exit 0
 fi
 

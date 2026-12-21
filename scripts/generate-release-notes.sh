@@ -19,10 +19,12 @@
 # reviewers will see on the release page.
 #
 # Usage:
-#   bash scripts/generate-release-notes.sh                  # print to stdout
+#   bash scripts/generate-release-notes.sh                   # print to stdout
 #   bash scripts/generate-release-notes.sh --output NOTES.md # write to a file
+#   make release-notes                                       # same, via Makefile target
 #
 # Requires: git-cliff (https://github.com/orhun/git-cliff)
+=======
 
 set -euo pipefail
 
@@ -39,7 +41,7 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     -h|--help)
-      sed -n '14,24p' "${BASH_SOURCE[0]}"
+      sed -n '14,25p' "${BASH_SOURCE[0]}"
       exit 0
       ;;
     *)
@@ -57,6 +59,11 @@ fi
 
 # Same excerpt the release workflow publishes: latest section only, no header.
 if [[ -n "${OUTPUT}" ]]; then
+  OUTPUT_DIR="$(dirname -- "${OUTPUT}")"
+  if [[ ! -d "${OUTPUT_DIR}" ]]; then
+    echo "error: output directory does not exist: ${OUTPUT_DIR}" >&2
+    exit 1
+  fi
   git cliff --latest --strip header --output "${OUTPUT}"
   echo "Release notes written to ${OUTPUT}"
 else

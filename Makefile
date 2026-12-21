@@ -44,7 +44,7 @@
 	bundle bundle-render bundle-generate bundle-validate bundle-build \
 	quickstart quickstart-setup quickstart-build quickstart-deploy \
 	health health-fast health-full validate preflight test-shell all \
-	shell-safety test-shell-safety tag-release tag-chart validate-yaml test-yaml-validation \
+	shell-safety test-shell-safety tag-release tag-chart bump-version release-notes validate-yaml test-yaml-validation \
 	health health-fast validate preflight test-shell test-bats issue-template-lint all \
 	shell-safety test-shell-safety validate-yaml test-yaml-validation \
 	yaml-schema-validate test-db-migrations \
@@ -107,6 +107,13 @@ help: ## Show this help
 	@echo '  Cleanup:  make cleanup            Scratch artifacts + obsolete-path check'
 	@echo '  Clean:    make clean              Remove build artifacts'
 	@echo '  Badge:    make ci-badge           Check README workflow badges point at existing workflows'
+	@echo ''
+	@echo 'Release:'
+	@echo '  make release-notes               Generate release notes (OUTPUT=<file> to write to a file)'
+	@echo '  make bump-version VERSION=x.y.z  Validate and apply a version bump to the chart'
+	@echo '  make tag-release TAG=vX.Y.Z      Create an annotated release tag [PUSH=1] [DRY_RUN=1]'
+	@echo '  make tag-chart                   Create chart tag chart-vX.Y.Z from Chart.yaml [PUSH=1] [DRY_RUN=1]'
+	@echo '  make security-review             Run secret scan, Trivy filesystem scan and RBAC audit'
 	@echo ''
 	@echo 'Workflows:'
 	@echo '  make quickstart                  End-to-end local quickstart (kind cluster)'
@@ -263,6 +270,15 @@ tag-release: ## Create annotated release tag: make tag-release TAG=vX.Y.Z [PUSH=
 
 tag-chart: ## Create chart tag chart-vX.Y.Z from Chart.yaml on HEAD: make tag-chart [PUSH=1] [DRY_RUN=1] (#1940)
 	@bash scripts/tag-chart.sh $(if $(PUSH),--push) $(if $(DRY_RUN),--dry-run)
+
+release-notes: ## Generate release notes: make release-notes [OUTPUT=<file>] (#2084)
+	@bash scripts/generate-release-notes.sh $(if $(OUTPUT),--output "$(OUTPUT)",)
+
+bump-version: ## Validate and apply a version bump: make bump-version VERSION=x.y.z (#2085)
+	@test -n "$(VERSION)" || { echo "usage: make bump-version VERSION=x.y.z"; exit 1; }
+	@python3 scripts/semver_gate.py "$(VERSION)"
+	@bash scripts/bump-chart-version.sh "$(VERSION)"
+=======
 
 # ── Manifest validation & drift ───────────────────────────────────────────────
 
@@ -558,21 +574,13 @@ link-integrity-full: ## Check all links (internal + external) — slower, requir
 
 # ── Issue #1713: Security review ─────────────────────────────────────────────
 
-security-review: ## Run the full security review gate (audit + deny + report) (#1713)
+security-review: ## Run the full security review gate (secret scan + Trivy fs + RBAC audit) (#1713, #2087)
 	@echo "→ Running security review..."
-	$(MAKE) audit
-	$(MAKE) security-scan
-	@echo "→ Generating security review report..."
-	@mkdir -p security/reports
-	@printf '# Security Review — %s\n\n' "$$(date)" > security/reports/review.md
-	@printf '## cargo-audit\n\n' >> security/reports/review.md
-	@$(CARGO) audit 2>&1 | tee -a security/reports/review.md || true
-	@printf '\n## cargo-deny\n\n' >> security/reports/review.md
-	@$(CARGO) deny check 2>&1 | tee -a security/reports/review.md || true
-	@printf '\n## Helm lint\n\n' >> security/reports/review.md
-	@helm lint charts/stellar-operator --strict 2>&1 | tee -a security/reports/review.md || true
+	@bash scripts/check-secrets.sh
+	@bash scripts/trivy-fs.sh
+	@bash examples/security/audit-rbac.sh
 	@echo ""
-	@echo "✓ Security review complete — report at security/reports/review.md"
+	@echo "✓ Security review complete"
 
 # ── Kubernetes ────────────────────────────────────────────────────────────────
 

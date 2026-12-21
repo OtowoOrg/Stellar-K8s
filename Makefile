@@ -10,6 +10,10 @@
 #   Build:    make build                      # Release binary build
 #   Test:     make test                       # Run all tests
 #   Security: make security-all               # Audit + scan
+#   Audit:    make audit                      # Fast dependency audit (.cargo/audit.toml)
+#   Scan:     make vuln-scan                  # Trivy filesystem/IaC vulnerability scan
+#   Release:  make release-notes              # Preview GitHub release notes
+#   Release:  make bump-version               # Bump chart version (dry-run by default)
 #   Docker:   make docker-build               # Local Docker image
 #   Cleanup:  make cleanup                    # Repo scratch + obsolete-path check
 #   Clean:    make clean                      # Remove build artifacts
@@ -63,6 +67,7 @@
 	compliance-test \
 	lint-scripts scripts-convention-check python-lint \
 	ci-badge \
+	audit vuln-scan release-notes bump-version \
 	cleanup clean
 
 # Default target
@@ -94,6 +99,10 @@ help: ## Show this help
 	@echo '  Security: make security-all       Complete security audit suite'
 	@echo '  Security: make audit              Vulnerability scan + policy check'
 	@echo '  Security: make security-report    Generate security report'
+	@echo '  Audit:    make audit              Fast dependency audit (.cargo/audit.toml)'
+	@echo '  Scan:     make vuln-scan          Trivy filesystem/IaC vulnerability scan'
+	@echo '  Release:  make release-notes      Preview GitHub release notes'
+	@echo '  Release:  make bump-version       Bump chart version (dry-run by default)'
 	@echo '  Docker:   make docker-build       Local Docker image'
 	@echo '  Cleanup:  make cleanup            Scratch artifacts + obsolete-path check'
 	@echo '  Clean:    make clean              Remove build artifacts'
@@ -147,8 +156,22 @@ lint-strict: ## Run clippy (adds complexity checks on top of lint; same base exc
 
 # ── Security ──────────────────────────────────────────────────────────────────
 
-audit: ## Security audit (cargo audit + deny) via consolidated lockfile gate
-	@bash scripts/dep-gate.sh
+audit: ## Fast dependency audit using .cargo/audit.toml (#2088)
+	@echo "→ Running dependency audit..."
+	@bash scripts/dep-gate.sh --audit-only
+
+vuln-scan: ## Local Trivy filesystem/IaC vulnerability scan (#2089)
+	@echo "→ Running Trivy filesystem vulnerability scan..."
+	@bash scripts/trivy-fs.sh
+
+release-notes: ## Preview GitHub release notes (pass OUTPUT=<file> to write to a file) (#2090)
+	@echo "→ Generating release notes..."
+	@bash scripts/generate-release-notes.sh $(if $(OUTPUT),--output "$(OUTPUT)",)
+
+bump-version: ## Bump chart version (dry-run by default; pass ARGS=--apply to write) (#2091)
+	@echo "→ Bumping chart version..."
+	@bash scripts/bump-chart-version.sh $(if $(ARGS),$(ARGS),--dry-run)
+	@echo "  Follow-up tagging steps: make tag-release TAG=vX.Y.Z / make tag-chart"
 
 audit-quick: ## Fast dependency audit (cargo audit + cargo deny only, no license/build gates)
 	@bash scripts/dep-gate.sh --quick

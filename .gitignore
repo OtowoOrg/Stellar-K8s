@@ -83,6 +83,7 @@ package-lock.json
 *_log.txt
 log.txt
 build_errors.txt
+cargo_errors.txt
 check_output.txt
 *_COMPLETE.md
 *_report.md

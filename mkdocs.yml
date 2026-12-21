@@ -364,6 +364,9 @@ nav:
   - Development:
     - Regeneration Guide: development/regeneration-guide.md
     - Repo Health Checklist: development/repo-health-checklist.md
+    - Hygiene Topic 42 (CODEOWNERS): development/repo-hygiene-topic-42.md
+    - Hygiene Topic 43 (Docs & Navigation): development/repo-hygiene-topic-43.md
+    - Hygiene Topic 44 (PR & Issue Hygiene): development/repo-hygiene-topic-44.md
     - Repository Hygiene Topics 48-51: development/repository-hygiene-topics.md
     - Scripts Reference: development/scripts-reference.md
     - Build Targets: development/build-targets.md

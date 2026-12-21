@@ -31,7 +31,7 @@
 	docker-build docker-build-ci docker-multiarch docker-cache-purge \
 	fmt fmt-check lint lint-strict lint-all shellcheck codespell audit verify-mtls security-scan security-all security-report \
 	build test chaos-test chaos-drill chaos-report ci-local quick watch \
-	docker-build docker-build-ci docker-multiarch docker-cache-purge docker-image-prune \
+	docker-build docker-build-ci docker-multiarch docker-cache-purge docker-image-prune prune-registry \
 	dev-setup dev-setup-rust dev-setup-tools dev-setup-hooks health-check pre-commit pre-commit-install run run-local run-dev \
 	install-crd apply-samples crd-gen regenerate completions completions-bash completions-zsh completions-fish \
 	helm-lint helm-unittest helm-upgrade-test link-check link-check-all changelog \
@@ -383,6 +383,9 @@ chaos-report: ## Aggregate chaos drill results into a summary report (scripts/ag
 docker-cache-purge: ## Purge all unused Docker builder cache (asks for confirmation)
 	@echo "→ Purging unused build cache on the current Docker daemon..."
 	$(DOCKER) builder prune --all
+
+prune-registry: ## Dry-run plan of stale GHCR image versions (needs gh + jq; dry run only; use the script with --delete to delete) (#2095)
+	@bash scripts/prune-registry-images.sh
 
 docker-image-prune: ## Remove dangling local images from the Docker daemon (asks for confirmation)
 	@echo "→ Pruning dangling images on the current Docker daemon..."

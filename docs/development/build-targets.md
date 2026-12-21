@@ -18,6 +18,10 @@ All build entry points live in the repository `Makefile`. They wrap plain `cargo
 | `make run-local` | `build`, then runs the release operator binary | You want to run the freshly built operator locally. |
 | `make clean` | `cargo clean` | You want to remove Cargo build artifacts. |
 
+### CI cache warming
+
+`.github/workflows/cache-warm.yml` runs `make cache-warm` on `main` (when `Cargo.lock`/`Cargo.toml` change, weekly, or via *Run workflow*) using the same `setup-rust` cache keys as `ci.yml` (`ci-test`, `ci-lint`). PR runs can only restore caches saved on their base branch, so this keeps them warm. It is a standalone workflow: no CI job depends on it, and cache invalidation is still driven by `Cargo.lock` through `Swatinem/rust-cache`. To verify, open the run's *Setup Rust cache* step: the first run logs a cache miss and a save, a re-run logs a hit. Locally, `make cache-warm` does the same fetch and pre-compile.
+
 The fastest pre-commit loop is `make quick`, which combines the formatting check with a compile check. `make build-check` is the fastest way to validate that every target (lib, bins, tests, benches) still compiles.
 
 ## Wasm artifacts

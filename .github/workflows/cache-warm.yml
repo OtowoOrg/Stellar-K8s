@@ -1,0 +1,52 @@
+name: CI Cache Warm
+
+# Populates the Rust build cache on the default branch so PR runs can restore
+# it (GitHub only lets PRs restore caches from their base branch) (issue #2093).
+#
+# Cache keys: uses the shared ./.github/actions/setup-rust action with the
+# SAME cache-key values as ci.yml ("ci-test", "ci-lint"), so the existing
+# Swatinem/rust-cache keying and Cargo.lock-based invalidation are unchanged.
+# This workflow only adds entries; it never deletes or rewrites other caches.
+#
+# Isolation: standalone workflow, not a dependency of any CI job, so a failure
+# here (for example a transient registry error) cannot block a PR or release.
+# Triggers are limited to default-branch pushes that change dependency inputs,
+# a weekly refresh (caches unused for 7 days are evicted), and manual runs.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Cargo.lock
+      - Cargo.toml
+  schedule:
+    - cron: "0 5 * * 1" # Mondays 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cache-warm
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    name: Warm ${{ matrix.cache-key }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        cache-key: [ci-test, ci-lint]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Rust
+        uses: ./.github/actions/setup-rust
+        with:
+          cache-key: ${{ matrix.cache-key }}
+          components: ${{ matrix.cache-key == 'ci-lint' && 'rustfmt clippy' || '' }}
+
+      - name: Warm Cargo cache
+        run: make cache-warm

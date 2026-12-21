@@ -101,3 +101,6 @@ build-out/
 gate-reports/
 release-audit/
 upgrades.txt
+
+# lychee link-checker cache (lychee.toml sets `cache = true`)
+.lycheecache

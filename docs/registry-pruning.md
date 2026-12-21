@@ -33,7 +33,7 @@ never used to delete real versions.
 The script needs `gh` (logged in with `read:packages`, plus `delete:packages` to delete) and `jq`.
 
 ```bash
-# 1. Dry run (the default): prints KEEP/DELETE for every version and deletes nothing
+# 1. Dry run (the default; also `make prune-registry`): prints KEEP/DELETE for every version and deletes nothing
 scripts/prune-registry-images.sh
 
 # 2. Tighter or looser limits

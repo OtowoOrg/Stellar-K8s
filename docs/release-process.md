@@ -248,4 +248,5 @@ If the automated release pipeline fails partway through:
 | Security audit (cargo-audit/deny) | `.github/workflows/security-audit.yml` | Schedule, manual |
 | Performance | `.github/workflows/performance.yml` | Push to `main`, schedule |
 | Chaos tests | `.github/workflows/chaos-tests.yml` | Schedule |
+| Registry prune (dry run by default; keeps release/rollback tags) | `.github/workflows/registry-prune.yml` | Schedule, manual — see [Registry Pruning](registry-pruning.md) |
 | Docs deploy | `.github/workflows/docs-deploy.yml` | Push to `main` |

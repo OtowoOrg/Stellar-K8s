@@ -51,7 +51,7 @@ task_plan.md
 findings.md
 progress.md
 issue-*-requirement.md
-requirements.md
+/requirements.md
 CI_CD_REVIEW.md
 
 # IDE
@@ -71,8 +71,8 @@ COMMIT_MESSAGE_TEMPLATE.md
 __pycache__/
 *.pyc
 
-# Orphaned NPM lock file (no package.json at root)
-package-lock.json
+# Root NPM lock file only; frontend/* apps commit their lockfiles
+/package-lock.json
 
 # AI agent tooling
 .antigravitycli/

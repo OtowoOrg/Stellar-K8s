@@ -186,6 +186,7 @@ Python suites use `unittest` and are run individually, e.g.
 |---|---|
 | [`tests/preflight.bats`](tests/preflight.bats) | `preflight.sh` tool-presence and version-pin checks |
 | [`tests/cleanup.bats`](tests/cleanup.bats) | `cleanup.sh` (the single supported cleanup tool) |
+| [`tests/tag-release.bats`](tests/tag-release.bats) | `tag-release.sh` in a throwaway git repo: usage, bad/mismatched/duplicate tags, non-main branch, dirty tree, dry-run (#2092) |
 | [`tests/dep-gate.bats`](tests/dep-gate.bats) | `dep-gate.sh` dependency gate |
 | [`tests/dead-code-report.bats`](tests/dead-code-report.bats) | `dead-code-report.sh` report generation |
 | [`tests/helm-drift.bats`](tests/helm-drift.bats) | `check-helm-drift.sh` (requires `helm` and `python3`) |

@@ -43,6 +43,8 @@ make tag-release TAG=v1.2.3             # create annotated tag locally
 
 The script enforces the rules above: semver format, `Cargo.toml` version match, `main` branch, and a clean tree.
 
+Verify the script's guards locally with `bats scripts/tests/tag-release.bats` (runs in a temporary git repo; your real tags are untouched).
+
 Pushing a `v*.*.*` tag automatically triggers the [release workflow](#automated-pipeline).
 
 ### Chart tags (`chart-vX.Y.Z`)

@@ -5,8 +5,10 @@ labels: ["bug", "needs-triage"]
 body:
   - type: markdown
     attributes:
+      # yamllint disable rule:line-length
       value: |
         > **Security vulnerability?** Use [GitHub Security Advisories](../../security/advisories/new) — do **not** open a public issue.
+      # yamllint enable rule:line-length
 
   - type: textarea
     id: description

@@ -131,6 +131,8 @@ groups:
           slo: api-availability
         annotations:
           summary: "API availability budget is effectively exhausted"
-          description: |
-            The service has consumed its entire availability budget and should be treated as a service-impacting incident.
+          description: >
+            The service has consumed its entire availability budget and should be
+            treated as a service-impacting incident.
+
             Open a live incident and page the on-call responder immediately.

@@ -3,6 +3,9 @@
 Repository YAML is linted with **yamllint** and checked against Kubernetes /
 CRD JSON schemas with **kubeconform**. Helm charts are rendered first; raw
 templates are not treated as deployable YAML.
+The always-running `repo-hygiene` job in `ci.yml` checks YAML style on every
+CI run; the `yaml-schema` job additionally validates schemas when relevant
+files change.
 
 ## Scope
 

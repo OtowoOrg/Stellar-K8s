@@ -1,12 +1,15 @@
-
 apiVersion: stellar.org/v1alpha1
 kind: StellarNode
 metadata:
   name: soroban-rpc-testnet
   namespace: stellar
-  labels:
-
-
+spec:
+  nodeType: SorobanRpc
+  network: testnet
+  version: "v21.1.0"
+  minAvailable: 1
+  maxUnavailable: 0
+  topologySpreadConstraints: []
   resources:
     requests:
       cpu: "1"
@@ -14,10 +17,13 @@ metadata:
     limits:
       cpu: "2"
       memory: "4Gi"
-
   storage:
     mode: PersistentVolume
-
+    size: 200Gi
+    storageClass: standard
+  sorobanConfig:
+    stellarCoreUrl: "http://validator-node:11626"
+    cache:
       enabled: true
       ttlSecs: 30
       maxEntries: 10000

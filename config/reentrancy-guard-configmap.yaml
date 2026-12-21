@@ -42,5 +42,6 @@ data:
   # then mount the artifact under the `plugin.wasm` key:
   #   kubectl create configmap reentrancy-guard \
   #       --from-literal=reentrancy-guard.json="$(cat reentrancy-guard.json)" \
-  #       --from-file=plugin.wasm=wasm-plugins/security/reentrancy/target/wasm32-unknown-unknown/release/stellar_soroban_reentrancy_guard.wasm \
+  # --from-file=plugin.wasm=wasm-plugins/security/reentrancy/target/wasm32-unknown-unknown/release/stellar_soroban_reentrancy_guard.wasm
+  # \
   #       -n stellar-operator-system

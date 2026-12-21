@@ -116,7 +116,9 @@ jobs:
           if-no-files-found: ignore
 
       - name: Comment on the pull request
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.detect.outputs.count != '0'
+        if: >-
+          always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name ==
+          github.repository && steps.detect.outputs.count != '0'
         uses: actions/github-script@v7
         with:
           script: |
@@ -138,5 +140,6 @@ jobs:
       - name: Fail when an upgrade is blocked
         if: steps.gate.outputs.blocked == '1'
         run: |
-          echo "::error::A dependency upgrade breaks an in-repo consumer. See the job summary for the consumers and call sites."
+          echo "::error::A dependency upgrade breaks an in-repo consumer." \
+            "See the job summary for the consumers and call sites."
           exit 1

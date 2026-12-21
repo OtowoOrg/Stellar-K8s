@@ -26,7 +26,9 @@ jobs:
       - name: Setup Kubeconform
         run: |
           KUBECONFORM_VERSION="v0.6.4"
-          wget -qO- https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz | tar -xz
+          KUBECONFORM_URL="https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/"
+          KUBECONFORM_URL+="kubeconform-linux-amd64.tar.gz"
+          wget -qO- "$KUBECONFORM_URL" | tar -xz
           sudo mv kubeconform /usr/local/bin/
           kubeconform -v
 

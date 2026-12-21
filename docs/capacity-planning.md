@@ -272,6 +272,7 @@ The forecast parameters used by the command come from
 
 ## References
 
+- [Capacity Planning & Storage Scaling Calculator Guide](operations/capacity-planning.md) — baseline node sizing and storage growth modeling
 - [Cost Estimate](cost-estimate.md) — static AWS pricing tables
 - [Cost Optimization Guide](cost-optimization-guide.md) — right-sizing, spot, savings plans
 - [Proactive Disk Scaling](proactive-disk-scaling.md) — automatic PVC expansion

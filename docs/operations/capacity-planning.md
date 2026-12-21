@@ -331,6 +331,7 @@ for ready-to-use PromQL):
 - [Publishing History Archives](https://developers.stellar.org/docs/validators/admin-guide/publishing-history-archives) — what "standalone full-history archive node" means operationally
 - [Chainspect — Stellar](https://chainspect.app/chain/stellar) — live TPS/throughput figures used in §3.1
 - [The Road to 5000 TPS](https://stellar.org/blog/developers/the-road-to-5000-tps-scaling-stellar-in-2025) — why §3.1's TPS figure is a moving target
+- [Capacity Planning](../capacity-planning.md) — built-in forecasting engine, `CapacityRecommendationReport` CRD, and `make capacity-plan` / `make capacity-plan-check` targets
 - [Resource Limits for Stellar Node Types](../resource-limits.md)
 - [Proactive Disk Scaling](../proactive-disk-scaling.md)
 - [History Archive Pruning Guide](../archive-pruning.md)

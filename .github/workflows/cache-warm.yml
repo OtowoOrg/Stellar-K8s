@@ -32,21 +32,23 @@ concurrency:
 
 jobs:
   warm:
-    name: Warm ${{ matrix.cache-key }}
+    name: Warm ${{ matrix.key }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        cache-key: [ci-test, ci-lint]
+        key:
+          - ci-test
+          - ci-lint
     steps:
       - uses: actions/checkout@v7
 
       - name: Setup Rust
         uses: ./.github/actions/setup-rust
         with:
-          cache-key: ${{ matrix.cache-key }}
-          components: ${{ matrix.cache-key == 'ci-lint' && 'rustfmt clippy' || '' }}
+          cache-key: ${{ matrix.key }}
+          components: ${{ matrix.key == 'ci-lint' && 'rustfmt clippy' || '' }}
 
       - name: Warm Cargo cache
         run: make cache-warm

@@ -34,7 +34,9 @@ data:
         annotations:
           summary: "Jain fairness index below 0.95 while the cluster is saturated"
       - alert: FairShareGuaranteeUnderused
-        expr: stellar_fairshare_guaranteed_utilization_ratio < 0.5 and on(tenant, resource) stellar_fairshare_entitlement > stellar_fairshare_allocated
+        expr: >-
+          stellar_fairshare_guaranteed_utilization_ratio < 0.5 and on(tenant, resource)
+          stellar_fairshare_entitlement > stellar_fairshare_allocated
         for: 10m
         labels: {severity: info, component: fairshare}
         annotations:

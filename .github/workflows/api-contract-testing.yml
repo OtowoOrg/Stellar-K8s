@@ -90,7 +90,9 @@ jobs:
 
       - name: Coverage report (JSON)
         if: always()
-        run: python3 scripts/check-api-contract.py coverage --spec docs/api/openapi.yaml --format json > /tmp/coverage-report.json || true
+        run: >-
+          python3 scripts/check-api-contract.py coverage --spec docs/api/openapi.yaml --format json >
+          /tmp/coverage-report.json || true
 
       - name: Upload coverage report
         if: always()
@@ -124,7 +126,10 @@ jobs:
         run: |
           # Extract base branch spec
           git fetch --no-tags --depth=1 origin "${{ github.event.pull_request.base.sha }}"
-          git show "${{ github.event.pull_request.base.sha }}:docs/api/openapi.yaml" > /tmp/base-openapi.yaml 2>/dev/null || cp docs/api/openapi.yaml /tmp/base-openapi.yaml
+          git show \
+            "${{ github.event.pull_request.base.sha }}:docs/api/openapi.yaml" \
+            > /tmp/base-openapi.yaml 2>/dev/null || \
+            cp docs/api/openapi.yaml /tmp/base-openapi.yaml
 
           # Compare
           python3 scripts/check-api-contract.py breaking \
@@ -175,11 +180,23 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "| Check | Status |" >> "$GITHUB_STEP_SUMMARY"
           echo "|-------|--------|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| OpenAPI Spec Valid | ${{ needs.spec-validation.result == 'success' && '✅' || '❌' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Contract Validation | ${{ needs.contract-check.result == 'success' && '✅' || '❌' }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| OpenAPI Spec Valid |" \
+            "${{ needs.spec-validation.result == 'success' && '✅' || '❌' }} |" \
+            >> "$GITHUB_STEP_SUMMARY"
+          echo "| Contract Validation |" \
+            "${{ needs.contract-check.result == 'success' && '✅' || '❌' }} |" \
+            >> "$GITHUB_STEP_SUMMARY"
           echo "| Coverage ≥90% | ${{ needs.coverage.result == 'success' && '✅' || '❌' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Breaking Changes | ${{ needs.breaking-changes.result == 'success' && '✅ No breaking changes' || needs.breaking-changes.result == 'skipped' && '⏭️ Skipped (not PR)' || '❌ Breaking changes detected' }} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Rust Schema Tests | ${{ needs.rust-contract-tests.result == 'success' && '✅' || '❌' }} |" >> "$GITHUB_STEP_SUMMARY"
+          breaking_result="${{ needs.breaking-changes.result }}"
+          case "$breaking_result" in
+            success) breaking_status="✅ No breaking changes" ;;
+            skipped) breaking_status="⏭️ Skipped (not PR)" ;;
+            *) breaking_status="❌ Breaking changes detected" ;;
+          esac
+          echo "| Breaking Changes | ${breaking_status} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Rust Schema Tests |" \
+            "${{ needs.rust-contract-tests.result == 'success' && '✅' || '❌' }} |" \
+            >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "### Coverage" >> "$GITHUB_STEP_SUMMARY"
           echo "All documented endpoints are validated against the OpenAPI 3.0 specification." >> "$GITHUB_STEP_SUMMARY"

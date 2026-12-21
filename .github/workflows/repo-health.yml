@@ -29,37 +29,37 @@ jobs:
     timeout-minutes: 60
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-    - name: Setup Rust
-      uses: ./.github/actions/setup-rust
-      with:
-        cache-key: "ci-repo-health"
+      - name: Setup Rust
+        uses: ./.github/actions/setup-rust
+        with:
+          cache-key: "ci-repo-health"
 
-    - name: Run repository health check
-      run: |
-        set -o pipefail
-        make repo-health 2>&1 | tee repo-health.log
+      - name: Run repository health check
+        run: |
+          set -o pipefail
+          make repo-health 2>&1 | tee repo-health.log
 
-    - name: Summarise result
-      if: always()
-      run: |
-        {
-          echo "## Repository health"
-          echo ""
-          echo "Full log: see the \`repo-health-log\` artifact."
-          echo ""
-          echo '```'
-          tail -n 40 repo-health.log 2>/dev/null || echo "no log produced"
-          echo '```'
-        } >> "$GITHUB_STEP_SUMMARY"
+      - name: Summarise result
+        if: always()
+        run: |
+          {
+            echo "## Repository health"
+            echo ""
+            echo "Full log: see the \`repo-health-log\` artifact."
+            echo ""
+            echo '```'
+            tail -n 40 repo-health.log 2>/dev/null || echo "no log produced"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
-    - name: Upload health log
-      if: always()
-      uses: actions/upload-artifact@v7
-      with:
-        name: repo-health-log
-        path: repo-health.log
-        if-no-files-found: warn
-        retention-days: 30
+      - name: Upload health log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: repo-health-log
+          path: repo-health.log
+          if-no-files-found: warn
+          retention-days: 30

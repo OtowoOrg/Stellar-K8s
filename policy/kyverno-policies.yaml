@@ -73,7 +73,8 @@ spec:
           kinds:
             - StellarNode
       validate:
-        message: "Validator nodes must not use ephemeral emptyDir storage. Configure persistent storage with a storageClass."
+        message: >-
+          Validator nodes must not use ephemeral emptyDir storage. Configure persistent storage with a storageClass.
         pattern:
           spec:
             nodeType: "Validator"
@@ -141,7 +142,8 @@ spec:
           kinds:
             - StellarNode
       validate:
-        message: "StellarNode resources must explicitly specify the target network (Mainnet, Testnet, Futurenet, or Custom)"
+        message: >-
+          StellarNode resources must explicitly specify the target network (Mainnet, Testnet, Futurenet, or Custom)
         pattern:
           spec:
             network: "?*"

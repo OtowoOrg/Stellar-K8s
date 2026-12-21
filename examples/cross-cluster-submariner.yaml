@@ -127,8 +127,6 @@ spec:
   network: mainnet
   version: "v21.0.0"
 
-
-
   resources:
     requests:
       cpu: "4"

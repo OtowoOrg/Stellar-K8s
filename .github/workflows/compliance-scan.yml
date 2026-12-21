@@ -46,7 +46,8 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          curl -fsSLO "https://github.com/aquasecurity/kube-bench/releases/download/v${KUBE_BENCH_VERSION}/kube-bench_${KUBE_BENCH_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO \
+            "https://github.com/aquasecurity/kube-bench/releases/download/v${KUBE_BENCH_VERSION}/kube-bench_${KUBE_BENCH_VERSION}_linux_amd64.tar.gz"
           tar -xzf "kube-bench_${KUBE_BENCH_VERSION}_linux_amd64.tar.gz"
           cp kube-bench /usr/local/bin/kube-bench
 
@@ -69,7 +70,8 @@ jobs:
           rc=$?
           set -e
           echo "kube-bench exit code: ${rc} (nonzero means checks failed)"
-          if ! python3 -c "import json; json.load(open('security/kube-bench/reports/kube-bench-report.json'))" 2>/dev/null; then
+          if ! python3 -c \
+            "import json; json.load(open('security/kube-bench/reports/kube-bench-report.json'))" 2>/dev/null; then
             echo "report missing or invalid JSON; writing placeholder" >&2
             echo '{"Totals":{},"Controls":[]}' > security/kube-bench/reports/kube-bench-report.json
           fi

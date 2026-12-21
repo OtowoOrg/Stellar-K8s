@@ -384,6 +384,8 @@ repo-health: ## Run the repository health check script
 
 governance-check: ## Verify CODEOWNERS, SECURITY.md, CONTRIBUTING.md, branch-protection docs exist and are documented (#2096-#2099)
 	@test -f .github/CODEOWNERS && test -f SECURITY.md && test -f CONTRIBUTING.md && test -f docs/branch-protection.md && grep -q 'repository-governance.md' mkdocs.yml && echo 'governance files: OK'
+hygiene-topics-check: ## Verify repository hygiene topics 48-51 docs are present and in the nav (#2116-#2119)
+	@test -f docs/development/repository-hygiene-topics.md && grep -q 'development/repository-hygiene-topics.md' mkdocs.yml && echo 'hygiene topics 48-51: OK'
 
 health-fast: ## Fast health gate (format, lint, compile only)
 	@bash scripts/repo-health.sh --fast

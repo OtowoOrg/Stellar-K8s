@@ -337,7 +337,8 @@ spec:
                     rationale:
                       type: string
                     recommendedCapacity:
-                      description: Capacity that keeps the upper forecast band under the target utilisation for the whole horizon.
+                      description: >-
+                        Capacity that keeps the upper forecast band under the target utilisation for the whole horizon.
                       format: double
                       type: number
                     timeToExhaustion:

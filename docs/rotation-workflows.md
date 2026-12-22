@@ -225,6 +225,7 @@ stellar_operator_secret_rotation_last_success_timestamp
 
 ## Related Documentation
 
+- [Key Rotation Policy](key-rotation-policy.md) — required rotation intervals, owners and rules for every key
 - [Secret Rotation](secret-rotation.md) — automated database credential rotation
 - [mTLS Guide](mtls-guide.md) — mTLS setup and certificate rotation runbooks
 - [Credentials and Secrets](security/credentials-and-secrets.md) — central secret reference

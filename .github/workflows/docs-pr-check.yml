@@ -6,6 +6,8 @@ on:
       - 'docs/**'
       - 'mkdocs.yml'
       - 'requirements.txt'
+      - 'scripts/check_mkdocs_nav.py'
+      - '.github/workflows/docs-pr-check.yml'
 
 permissions:
   contents: read
@@ -30,6 +32,9 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install -r requirements.txt
+
+      - name: Check documentation navigation
+        run: python scripts/check_mkdocs_nav.py
 
       - name: Build documentation (strict)
         run: |

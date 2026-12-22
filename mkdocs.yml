@@ -337,6 +337,7 @@ nav:
     - Network Isolation: network-isolation.md
     - Pod-to-Pod Segmentation: network-pod-to-pod.md
     - Network Policy Templates: network-policy-templates.md
+    - Updating Network Policies: network-policy-update-guide.md
     - Zero-Trust Network Policies: network-policy-zero-trust.md
     - Network Topology Management: network-topology-management.md
     - Service Mesh mTLS: service-mesh.md

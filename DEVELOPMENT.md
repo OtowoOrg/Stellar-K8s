@@ -514,6 +514,7 @@ make cost-estimate-check    # Validate the cost model in config/cost-estimate.ya
 make capacity-plan          # Summarise the capacity planning configuration
 make capacity-plan-check    # Validate config/capacity-planning.yaml
 make issue-types-check      # Validate the first-class issue type registry
+make platform-epics-check   # Validate capacity, cost, issue forms, and Flux together
 ```
 
 ### Running the Operator

@@ -59,6 +59,7 @@
 	argocd-sync \
 	federation-secrets-sync \
 	flux-sync flux-validate \
+	policy-sync \
 	cost-estimate cost-estimate-check \
 	capacity-plan capacity-plan-check \
 	issue-types-check \
@@ -721,6 +722,13 @@ flux-validate: ## Render and validate the Flux manifests under examples/flux (#1
 		echo "• flux CLI not installed - skipped 'flux build' (see docs/gitops/flux.md)"; \
 	fi
 	@echo "✓ Flux manifests validated"
+
+# ── Policy sync: apply the Kyverno policy suite (policy/kyverno-policies.yaml) ─
+
+policy-sync: ## Apply the Kyverno policy suite to the current cluster (DRY_RUN=1 runs a client-side dry run)
+	@command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required to sync policies"; exit 1; }
+	@test -f policy/kyverno-policies.yaml || { echo "missing policy/kyverno-policies.yaml"; exit 1; }
+	kubectl apply -f policy/kyverno-policies.yaml $(if $(filter 1 true,$(DRY_RUN)),--dry-run=client,)
 
 # ── Issue #1834: cost estimate ───────────────────────────────────────────────
 

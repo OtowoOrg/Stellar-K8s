@@ -196,8 +196,10 @@ Run the operator with `--namespace=stellar-system --watch-namespace=stellar` (or
 Then run:
 
 ```bash
-bash examples/security/audit-rbac.sh
+make rbac-audit
 ```
+
+This wraps `bash examples/security/audit-rbac.sh`, which requires `kubectl` pointed at the target cluster. It is also run as part of `make security-review`.
 
 For different names, edit the static manifest names and pass matching audit values:
 

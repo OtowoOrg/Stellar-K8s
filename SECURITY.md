@@ -107,7 +107,7 @@ The target runs the following checks and fails if any of them report a finding:
 | ----- | ------ | ---------------- |
 | Secret scanning | `scripts/check-secrets.sh` | Stellar-specific secret patterns, shell echo hygiene, GitHub Actions secret safety, Dockerfile hygiene, Rust source literals |
 | Filesystem vulnerability scan | `scripts/trivy-fs.sh` | Known CVEs in dependencies, lockfiles, and configuration files |
-| RBAC audit | `examples/security/audit-rbac.sh` | Example manifests and RBAC rules follow least-privilege practices |
+| RBAC audit | `examples/security/audit-rbac.sh` (`make rbac-audit`) | Example manifests and RBAC rules follow least-privilege practices |
 
 When to run it:
 

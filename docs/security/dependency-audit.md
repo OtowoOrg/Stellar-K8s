@@ -28,7 +28,7 @@ written justification, never with inline `--ignore` flags.
 |---|-------|------|------------|
 | 1 | Vulnerability scan | `cargo audit` | An unignored advisory affects `Cargo.lock` |
 | 2 | Dependency policy | `cargo deny check` | A license, ban, advisory, or source rule in `deny.toml` is violated |
-| 3 | License drift | `generate-third-party-licenses.sh --check` | [`THIRD_PARTY_LICENSES.md`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/THIRD_PARTY_LICENSES.md) is stale — run `make third-party-licenses` |
+| 3 | License drift | `generate-third-party-licenses.sh --check` | [`THIRD_PARTY_LICENSES.md`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/THIRD_PARTY_LICENSES.md) is stale — run `bash scripts/generate-third-party-licenses.sh` (requires `cargo-license`) |
 | 4 | Lockfile integrity | `cargo build --locked --release` | `Cargo.lock` is inconsistent with `Cargo.toml` — run `cargo update` |
 
 `make audit-quick` runs checks 1–2 only, so dependency-only changes can be
@@ -44,8 +44,8 @@ verified in seconds without a full release build.
   publishes a fix.
 - [`deny.toml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/deny.toml) — license allow-list, banned crates
   (e.g. `openssl` in favour of `rustls`), and advisory/source policy.
-- [`.github/dependabot.yml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/.github/dependabot.yml) — monthly automated
-  update schedule for `cargo`, `github-actions`, and `docker` ecosystems.
+- [`.github/dependabot.yml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/.github/dependabot.yml) — weekly automated
+  update schedule for `cargo`, `github-actions`, `docker`, and `helm` ecosystems.
 
 ---
 
@@ -54,8 +54,8 @@ verified in seconds without a full release build.
 | Workflow | Trigger | What it runs |
 |----------|---------|--------------|
 | [`ci.yml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/.github/workflows/ci.yml) (`security-audit` job) | PR / push touching dependencies | `cargo audit` |
-| [`dependency-review.yml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/.github/workflows/dependency-review.yml) | Dep changes, weekly schedule | `cargo deny`, stale-dep report, lockfile diff, license inventory |
-| [`security-audit.yml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/.github/workflows/security-audit.yml) | Daily schedule, manual dispatch | `cargo deny`, `cargo audit`, SBOM upload |
+| [`dependency-review.yml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/.github/workflows/dependency-review.yml) | Push/PR touching `Cargo.toml`, `Cargo.lock`, `deny.toml`, `.cargo/audit.toml`; manual dispatch | `cargo deny`, stale-dep report, lockfile diff, license inventory |
+| [`security-audit.yml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/.github/workflows/security-audit.yml) | Manual dispatch only | `cargo deny`, `cargo audit`, `cargo outdated`, SBOM upload |
 | [`dep-auto-merge.yml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/.github/workflows/dep-auto-merge.yml) | Dependabot PRs | Auto-merge when gates pass |
 
 See also [Automated Dependency Updates](dependency-updates.md) for how
@@ -72,5 +72,5 @@ Dependabot PRs are identified and merged, and the
    list in `.cargo/audit.toml` with a comment recording the justification
    and a re-evaluation condition.
 3. For a license or ban: update `deny.toml` and regenerate the license
-   inventory with `make third-party-licenses`.
+   inventory with `bash scripts/generate-third-party-licenses.sh`.
 4. Re-run `make audit` until all four checks pass.

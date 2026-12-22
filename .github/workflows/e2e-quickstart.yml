@@ -39,11 +39,6 @@ on:
       - "README.md"
       - "scripts/quickstart-verify.sh"
   workflow_dispatch:
-    inputs:
-      skip_cleanup:
-        description: "Skip cluster cleanup after run (debugging)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read

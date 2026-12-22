@@ -33,11 +33,6 @@ on:
       - "Cargo.lock"
       - "src/**"
   workflow_dispatch:
-    inputs:
-      image_ref:
-        description: "OCI image reference to verify (leave blank to build fresh)"
-        required: false
-        default: ""
 
 concurrency:
   group: supply-chain-${{ github.ref }}

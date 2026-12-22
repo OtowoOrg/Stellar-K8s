@@ -23,11 +23,6 @@ on:
       - "deny.toml"
       - ".cargo/audit.toml"
   workflow_dispatch:
-    inputs:
-      full_check:
-        description: "Run full check (including unmaintained + license)"
-        type: boolean
-        default: true
 
 permissions:
   contents: read

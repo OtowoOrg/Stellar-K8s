@@ -54,7 +54,7 @@ jobs:
       - name: Setup Rust
         uses: ./.github/actions/setup-rust
         with:
-          cache-key: "golden-path-pipeline"
+          cache-key: "ci-golden-path-pipeline"
           components: "rustfmt clippy"
 
       - name: Install Helm

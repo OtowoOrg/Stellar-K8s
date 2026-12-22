@@ -78,7 +78,7 @@ jobs:
       - name: Setup Rust
         uses: ./.github/actions/setup-rust
         with:
-          cache-key: "reproducible-build-release"
+          cache-key: "release-reproducible-build"
 
       - name: Build
         run: |
@@ -106,7 +106,7 @@ jobs:
       - name: Setup Rust
         uses: ./.github/actions/setup-rust
         with:
-          cache-key: "reproducible-build-rebuild"
+          cache-key: "release-reproducible-rebuild"
 
       - name: Rebuild
         run: |
@@ -132,7 +132,7 @@ jobs:
       - name: Setup Rust
         uses: ./.github/actions/setup-rust
         with:
-          cache-key: "reproducible-build-verify"
+          cache-key: "release-reproducible-verify"
 
       - name: Build the verifier
         run: cargo build --release --locked --bin verify-reproducible-build

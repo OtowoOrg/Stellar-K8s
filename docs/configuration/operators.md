@@ -199,39 +199,40 @@ per-node-type worker-thread variables.
     `Secret` and puts the seed where anyone with read access to the pod can see
     it.
 
-### The one case that produces a duplicate
+### Duplicate `STELLAR_CORE_SEED` deduplication
 
-`spec.stellarCoreEnv` is merged *before* seed injection is applied, and seed
-injection **appends** to the end of the environment list. So if you set
-`STELLAR_CORE_SEED` in `stellarCoreEnv` **and** use a `seedSecretSource` that
-resolves to `STELLAR_CORE_SEED` (the env-from-secret variant), the container
-ends up with two entries of that name:
+Environment variables are merged by name. The dedicated seed source and a
+manual `spec.stellarCoreEnv` entry therefore do not produce duplicate pod
+entries:
 
-1. your `stellarCoreEnv` entry, earlier in the list;
-2. the injected `valueFrom.secretKeyRef` entry, appended last.
+- `seedSecretRef` and a manual literal override replace the legacy entry while
+  retaining its existing position.
+- `seedSecretSource` takes precedence over `seedSecretRef`.
+- For a source that resolves to `STELLAR_CORE_SEED`, the injected
+  `valueFrom.secretKeyRef` replaces a same-named manual entry instead of
+  appending a second entry.
+- For CSI and Vault sources, the result is `STELLAR_SEED_FILE` rather than
+  `STELLAR_CORE_SEED`; the dedicated source also suppresses the legacy
+  `STELLAR_CORE_SEED` entry.
 
-Kubernetes resolves duplicate environment names by taking the **last** entry, so
-the injected Secret reference wins and your override is silently inert. The
-override is not rejected and produces no warning or status condition — the
-duplicate is only visible by inspecting the rendered pod spec.
+The merge keeps an existing entry in place. It does not guarantee a fixed
+numeric index for `STELLAR_CORE_SEED`; operators should verify the environment
+by name, not by array position.
 
-The two `STELLAR_SEED_FILE` variants do not collide, because `stellarCoreEnv`
-entries are keyed by name and the injected name is not the same as anything the
-operator generates for that path.
-
-Check for duplicates whenever you combine the two mechanisms:
+This merge is reconciled silently: there is no `STELLAR_CORE_SEED` validation
+warning, resource condition, or event. The rendered pod contains one entry.
+Verify it with:
 
 ```bash
 kubectl -n <namespace> get pod <node>-0 -o json \
   | python3 -c 'import json,sys; print([e["name"] for e in json.load(sys.stdin)["spec"]["containers"][0]["env"]])'
 ```
 
-A name appearing twice is the signature.
-
 ### Authoring guidance
 
-**Supply the seed in exactly one place.** The operator will not reconcile two
-sources, and it will not tell you which one it used.
+**Supply the seed in exactly one place.** Although the operator deduplicates
+the environment name, using one source avoids ambiguity and is easier to
+maintain.
 
 - Use `spec.validatorConfig.seedSecretRef` (or `seedSecretSource`) and nothing
   else. This is the supported path and keeps the seed in a `Secret`.

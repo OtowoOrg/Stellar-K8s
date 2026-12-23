@@ -156,8 +156,36 @@ service-mesh address and give each cluster its own ArgoCD Application destinatio
 ## 5. Verify a clean ArgoCD sync
 
 To request a sync from the terminal, run `make argocd-sync
-APP=stellar-k8s-gitops-v1`. The target requires an explicit Application name and
-uses the currently configured ArgoCD CLI context.
+APP=stellar-k8s-gitops-v1`. The target is `scripts/argocd-sync.sh` and it:
+
+1. refuses to run without `APP`, and rejects names with characters outside
+   `A-Z a-z 0-9 . _ -`;
+2. runs `argocd app sync <APP>`;
+3. waits with `argocd app wait <APP> --sync --health --timeout <TIMEOUT>`
+   (default `TIMEOUT=300` seconds);
+4. prints `argocd app get <APP>`, which shows the final sync and health status.
+
+Preview the commands without contacting any server with a dry run:
+
+```bash
+make argocd-sync APP=stellar-k8s-gitops-v1 DRY_RUN=1
+```
+
+Connection settings come only from the environment. Nothing is hard-coded, and
+no credential is passed on the command line. The argocd CLI reads its own
+configuration and `ARGOCD_AUTH_TOKEN`.
+
+| Variable | Effect |
+| --- | --- |
+| `ARGOCD_SERVER` | Passed as `--server <value>`. Unset means the current CLI context. |
+| `ARGOCD_GRPC_WEB` | `1` passes `--grpc-web`, for servers behind proxies that need gRPC-Web. |
+| `TIMEOUT` | Seconds to wait for sync and health. |
+| `DRY_RUN` | `1` prints the commands and exits without needing the argocd binary. |
+
+If `APP` is not defined in `examples/argocd/v1`, the script prints a warning and
+continues, because a cluster may run applications that this repository does not
+define. The offline checks run in CI with `bash scripts/tests/argocd-sync-test.sh`,
+which uses a stub `argocd` and needs no cluster.
 
 Use the ArgoCD application tree or read-only ArgoCD status output and record the
 result in the PR description. The expected high-level state is:

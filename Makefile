@@ -32,7 +32,7 @@
 	fmt fmt-check lint lint-strict lint-all shellcheck codespell audit verify-mtls security-scan security-all security-report \
 	build test chaos-test chaos-drill chaos-report ci-local quick watch \
 	docker-build docker-build-ci docker-multiarch docker-cache-purge docker-image-prune prune-registry \
-	check-labels \
+	check-labels test-ops-scripts \
 	dev-setup dev-setup-rust dev-setup-tools dev-setup-hooks health-check pre-commit pre-commit-install run run-local run-dev \
 	install-crd apply-samples crd-gen regenerate completions completions-bash completions-zsh completions-fish \
 	helm-lint helm-unittest helm-upgrade-test link-check link-check-all changelog \
@@ -596,9 +596,6 @@ regenerate: crd-gen conversion-gen generate-api-docs bundle ## Regenerate all de
 preflight: ## Check that required tools are installed (pass --labels to also verify repo labels)
 	@bash scripts/preflight.sh $(ARGS)
 
-check-labels: ## Read-only check of live repo labels against .github/labels.txt (REPO=owner/name optional)
-	@bash scripts/check-labels.sh $(if $(REPO),--repo "$(REPO)",)
-
 test-shell: ## Run bats unit tests for the cleanup tool and shared shell helpers
 	@echo "→ Running cleanup tool bats tests..."
 	@command -v bats >/dev/null 2>&1 || (echo "✗ bats not installed. See https://github.com/bats-core/bats-core" && exit 1)
@@ -687,9 +684,18 @@ helm-lint: ## Strict lint and default-values render of every chart under charts/
 	@echo "→ Linting and rendering every Helm chart under charts/..."
 	@bash scripts/helm-lint-charts.sh
 
-argocd-sync: ## Sync an ArgoCD application (requires APP=<application>)
-	@test -n "$(APP)" || { echo "usage: make argocd-sync APP=<application>"; exit 1; }
-	argocd app sync "$(APP)"
+argocd-sync: ## Sync an Argo CD app and wait for health (APP=<app> required; DRY_RUN=1 prints commands only; TIMEOUT=<s>)
+	@APP="$(APP)" DRY_RUN="$(or $(DRY_RUN),0)" TIMEOUT="$(or $(TIMEOUT),300)" ARGOCD_SERVER="$(ARGOCD_SERVER)" ARGOCD_GRPC_WEB="$(ARGOCD_GRPC_WEB)" \
+		bash scripts/argocd-sync.sh
+
+check-labels: ## Read-only check of live repo labels against .github/labels.txt (REPO=owner/name optional)
+	@bash scripts/check-labels.sh $(if $(REPO),--repo "$(REPO)",)
+
+test-ops-scripts: ## Offline tests for the label, docker-cache-purge, helm-lint and argocd-sync scripts
+	@bash scripts/tests/check-labels-test.sh
+	@bash scripts/tests/docker-cache-purge-test.sh
+	@bash scripts/tests/helm-lint-charts-test.sh
+	@bash scripts/tests/argocd-sync-test.sh
 
 # ── Issue #1833: Flux CD sync ────────────────────────────────────────────────
 

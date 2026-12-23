@@ -32,6 +32,7 @@
 	fmt fmt-check lint lint-strict lint-all shellcheck codespell audit verify-mtls security-scan security-all security-report \
 	build test chaos-test chaos-drill chaos-report ci-local quick watch \
 	docker-build docker-build-ci docker-multiarch docker-cache-purge docker-image-prune prune-registry \
+	check-labels \
 	dev-setup dev-setup-rust dev-setup-tools dev-setup-hooks health-check pre-commit pre-commit-install run run-local run-dev \
 	install-crd apply-samples crd-gen regenerate completions completions-bash completions-zsh completions-fish \
 	helm-lint helm-unittest helm-upgrade-test link-check link-check-all changelog \
@@ -594,6 +595,9 @@ regenerate: crd-gen conversion-gen generate-api-docs bundle ## Regenerate all de
 
 preflight: ## Check that required tools are installed (pass --labels to also verify repo labels)
 	@bash scripts/preflight.sh $(ARGS)
+
+check-labels: ## Read-only check of live repo labels against .github/labels.txt (REPO=owner/name optional)
+	@bash scripts/check-labels.sh $(if $(REPO),--repo "$(REPO)",)
 
 test-shell: ## Run bats unit tests for the cleanup tool and shared shell helpers
 	@echo "→ Running cleanup tool bats tests..."

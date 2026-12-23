@@ -14,7 +14,9 @@
 | CIS hardening patterns | [cis-kubernetes-hardening.md](cis-kubernetes-hardening.md) | Automated cluster baseline enforcement |
 | Secrets and least privilege | [secrets-access-control.md](secrets-access-control.md) | Minimized blast radius and secure rotation |
 | Incident response playbook | [incident-response-playbook.md](incident-response-playbook.md) | Fast containment and forensic continuity |
+| Pod Security Standards | [pss.md](pss.md) | Non-root execution, seccomp, and restricted container settings |
 | Automated dependency updates | [dependency-updates.md](dependency-updates.md) | Dependabot PR review, CI gates, and merge process |
+| Vulnerability scanning | [vulnerability-scan.md](vulnerability-scan.md) | CVE scanning for dependencies, container images, and IaC |
 
 ## Security Principles for Stellar Core Workloads
 

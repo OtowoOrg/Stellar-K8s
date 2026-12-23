@@ -142,3 +142,45 @@ updates:
     commit-message:
       prefix: "chart"
       include: "scope"
+
+  # ── npm packages ──────────────────────────────────────────────────────────
+  - package-ecosystem: "npm"
+    directories:
+      - "/frontend/analytics"
+      - "/frontend/analytics/topology"
+      - "/frontend/builder"
+      - "/frontend/configurator"
+      - "/frontend/inspector"
+      - "/frontend/monitors"
+      - "/frontend/monitors/ingress"
+      - "/frontend/storage/explorer"
+      - "/frontend/timeline"
+      - "/frontend/widgets/argocd"
+    schedule:
+      interval: "weekly"
+      day: "wednesday"
+      time: "09:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "npm"
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+
+  # ── Python documentation dependencies ────────────────────────────────────
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "thursday"
+      time: "09:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "python"
+    commit-message:
+      prefix: "deps"
+      include: "scope"

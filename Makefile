@@ -683,9 +683,9 @@ completions: ## Generate shell completion scripts
 	@echo "  Zsh:  Copy completions/_stellar-operator to your fpath"
 	@echo "  Fish: Copy completions/stellar-operator.fish to ~/.config/fish/completions/"
 
-helm-lint: ## Strict Helm lint check (warnings fail)
-	@echo "→ Linting Helm charts..."
-	helm lint charts/stellar-operator --strict
+helm-lint: ## Strict lint and default-values render of every chart under charts/
+	@echo "→ Linting and rendering every Helm chart under charts/..."
+	@bash scripts/helm-lint-charts.sh
 
 argocd-sync: ## Sync an ArgoCD application (requires APP=<application>)
 	@test -n "$(APP)" || { echo "usage: make argocd-sync APP=<application>"; exit 1; }

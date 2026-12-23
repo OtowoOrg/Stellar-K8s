@@ -171,15 +171,6 @@ vuln-scan: ## Local Trivy filesystem/IaC vulnerability scan (#2089)
 	@echo "→ Running Trivy filesystem vulnerability scan..."
 	@bash scripts/trivy-fs.sh
 
-release-notes: ## Preview GitHub release notes (pass OUTPUT=<file> to write to a file) (#2090)
-	@echo "→ Generating release notes..."
-	@bash scripts/generate-release-notes.sh $(if $(OUTPUT),--output "$(OUTPUT)",)
-
-bump-version: ## Bump chart version (dry-run by default; pass ARGS=--apply to write) (#2091)
-	@echo "→ Bumping chart version..."
-	@bash scripts/bump-chart-version.sh $(if $(ARGS),$(ARGS),--dry-run)
-	@echo "  Follow-up tagging steps: make tag-release TAG=vX.Y.Z / make tag-chart"
-
 audit-quick: ## Fast dependency audit (cargo audit + cargo deny only, no license/build gates)
 	@bash scripts/dep-gate.sh --quick
 
@@ -278,7 +269,6 @@ bump-version: ## Validate and apply a version bump: make bump-version VERSION=x.
 	@test -n "$(VERSION)" || { echo "usage: make bump-version VERSION=x.y.z"; exit 1; }
 	@python3 scripts/semver_gate.py "$(VERSION)"
 	@bash scripts/bump-chart-version.sh "$(VERSION)"
-=======
 
 # ── Manifest validation & drift ───────────────────────────────────────────────
 
@@ -462,12 +452,6 @@ federation-secrets-sync: ## Sync federation secrets between clusters (skips when
 
 dead-code-report: ## Generate the informational dead-code report at target/reports/dead-code-report.md (#1776)
 	@bash scripts/dead-code-report.sh
-
-check-stale-samples: ## Validate sample manifests against the current CRD schema (CI helper) (#1882)
-	@bash scripts/check-stale-samples.sh $(ARGS)
-
-audit-features: ## Audit unused crate features and dead imports (CI helper; pass ARGS=--report) (#1882)
-	@bash scripts/audit-features.sh $(ARGS)
 
 check-benchmark-sanity: ## Verify benchmark baselines and reproducibility (CI helper) (#1882)
 	@bash scripts/check-benchmark-sanity.sh $(ARGS)

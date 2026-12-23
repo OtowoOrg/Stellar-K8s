@@ -371,9 +371,9 @@ chaos-report: ## Aggregate chaos drill results into a summary report (scripts/ag
 
 # ── Docker ────────────────────────────────────────────────────────────────────
 
-docker-cache-purge: ## Purge all unused Docker builder cache (asks for confirmation)
-	@echo "→ Purging unused build cache on the current Docker daemon..."
-	$(DOCKER) builder prune --all
+docker-cache-purge: ## Project-scoped Docker prune plan; prune with DRY_RUN=0 CONFIRM=yes [SCOPE=images|cache|all] [BUILDER=<name>] [UNTIL=<age>]
+	@DRY_RUN="$(or $(DRY_RUN),1)" CONFIRM="$(CONFIRM)" SCOPE="$(or $(SCOPE),all)" LABEL="$(LABEL)" BUILDER="$(BUILDER)" UNTIL="$(UNTIL)" ALL_CACHE="$(or $(ALL_CACHE),0)" DOCKER="$(DOCKER)" \
+		bash scripts/docker-cache-purge.sh
 
 prune-registry: ## Dry-run plan of stale GHCR image versions (needs gh + jq; dry run only; use the script with --delete to delete) (#2095)
 	@bash scripts/prune-registry-images.sh

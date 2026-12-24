@@ -4,7 +4,7 @@
 
 ## Overview
 
-The security review gate runs on every pull request that touches source code, Cargo manifests, Helm charts, or the Dockerfile.  It also runs daily at 03:00 UTC to catch advisories published overnight.
+The security review gate runs on every pull request that touches controller source, Cargo manifests, `deny.toml`, Helm charts, or the Dockerfile.  It also runs daily at 03:00 UTC to catch advisories published overnight.
 
 | Check | Tool | Failure condition |
 |---|---|---|
@@ -18,7 +18,7 @@ SARIF results from Trivy are uploaded to the repository's **Security → Code sc
 ## Local Usage
 
 ```bash
-# Full security review (audit + deny + report written to security/reports/review.md)
+# Full local security review: secret scan, Trivy filesystem scan, RBAC audit
 make security-review
 
 # Individual checks
@@ -27,11 +27,21 @@ make security-scan  # audit + shellcheck + shell safety
 make security-all   # audit + shellcheck + SBOM generation
 ```
 
+`make security-review` runs three steps in order and stops at the first failure:
+
+| Step | Script | Purpose |
+|---|---|---|
+| Secret scan | `scripts/check-secrets.sh` | Detects committed credentials |
+| Trivy filesystem scan | `scripts/trivy-fs.sh` | Filesystem and IaC misconfiguration scan |
+| RBAC audit | `examples/security/audit-rbac.sh` | Reviews the operator's RBAC rules |
+
+It does not run `cargo-audit` or `cargo-deny`; use `make audit` for dependency checks. It writes no report file.
+
 ## CI Behaviour
 
 | Trigger | Jobs |
 |---|---|
-| PR / push touching `src/**`, `Cargo.*`, `deny.toml`, `charts/**`, `Dockerfile` | `dependency-audit`, `trivy-scan`, `helm-security` |
+| PR / push touching `src/**`, `controller/**`, `Cargo.toml`, `Cargo.lock`, `deny.toml`, `charts/**`, `Dockerfile`, or the workflow file | `dependency-audit`, `trivy-scan`, `helm-security` |
 | Daily schedule (03:00 UTC) | All three jobs |
 | `workflow_dispatch` | All three jobs |
 
@@ -42,7 +52,6 @@ All three jobs feed into a `security-summary` job that writes a consolidated Mar
 | Artifact | Retention |
 |---|---|
 | `sbom-<sha>/` (dependency tree + license JSON) | 90 days |
-| `security/reports/review.md` (local only) | — |
 | Trivy SARIF → Security tab | Permanent (GitHub managed) |
 
 ## Dependency Policy
@@ -51,7 +60,7 @@ All three jobs feed into a `security-summary` job that writes a consolidated Mar
 
 ## Escalation
 
-Security findings that cannot be remediated immediately must be tracked via a GitHub Security Advisory.  See [`security/incident-response-playbook.md`](incident-response-playbook.md) for the escalation procedure.
+Security findings that cannot be remediated immediately must be tracked via a GitHub Security Advisory.  See [`incident-response-playbook.md`](incident-response-playbook.md) for the escalation procedure.
 
 ## Cross-References
 

@@ -212,6 +212,8 @@ kubectl get configmap -n stellar -l stellar.org/node-name=validator-0
 kubectl exec -n stellar validator-0 -- cat /config/stellar-core.cfg | head -5
 ```
 
-See also: [Common Issues — Issue 3: ImagePullBackOff](../troubleshooting/common-issues.md) and
-the full [Troubleshooting Guide](../troubleshooting/common-issues.md) for
-broader deployment problems.
+See also:
+
+- [Common Issues — Issue 15: Validator Container Exits Immediately](../troubleshooting/common-issues.md#issue-15-validator-container-exits-immediately)
+- [Initialize a fresh validator database](storage.md#initialize-a-fresh-validator-database) — the same `--conf /config/stellar-core.cfg` path used by `new-db`
+- [Troubleshooting Guide](../troubleshooting/common-issues.md) for broader deployment problems

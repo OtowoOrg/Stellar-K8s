@@ -67,6 +67,8 @@ Production-grade Stellar infrastructure on Kubernetes. This directory contains a
 - [Unified Observability Contract](observability/unified-contract.md)
 - [OpenTelemetry Tracing](observability/tracing.md)
 - [Metrics Guide](metrics/STELLAR_METRICS_GUIDE.md)
+- [Monitoring and Dashboards Setup Guide](MONITORING_SETUP_GUIDE.md)
+- [Monitoring and Dashboards Operational Runbook](MONITORING_OPERATIONAL_RUNBOOK.md)
 - [Grafana Dashboard Guide](monitoring/GRAFANA_DASHBOARD_GUIDE.md)
 - [SCP Analytics Pipeline](scp-analytics-pipeline.md)
 - [SCP Topology Dashboard](scp-topology-dashboard.md)

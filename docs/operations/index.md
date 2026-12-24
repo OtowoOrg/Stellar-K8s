@@ -18,6 +18,11 @@ Key signals to monitor:
 - Admission webhook failures
 - Prometheus scrape errors for managed workloads
 
+For stack setup, dashboards, and day-to-day checks see:
+
+- [Monitoring and Dashboards Setup Guide](../MONITORING_SETUP_GUIDE.md)
+- [Monitoring and Dashboards Operational Runbook](../MONITORING_OPERATIONAL_RUNBOOK.md)
+
 ## Capacity Planning
 
 - Track the number of active `StellarNode` resources.

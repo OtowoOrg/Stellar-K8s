@@ -117,6 +117,36 @@ securityContext:
 - All containers drop `ALL` capabilities.
 - Images do not require a writable root filesystem.
 - Sidecars are reviewed for PSS compliance before rollout.
+- AppArmor annotations are enabled only on nodes that provide AppArmor.
+
+### AppArmor
+
+AppArmor annotations on generated workloads are **opt-in and off by default**.
+Enable them with Helm `operator.appArmorEnabled: true`, which sets
+`STELLAR_APPARMOR_ENABLED: "true"` on the operator Deployment. When the variable
+is unset or false, the operator emits no AppArmor annotations at all.
+
+When enabled, every generated container and init container gets a pod-template
+annotation:
+
+```yaml
+container.apparmor.security.beta.kubernetes.io/<container-name>: runtime/default
+```
+
+Runtime prerequisites:
+
+- The node must have the AppArmor LSM loaded and the `runtime/default` profile
+  available. On nodes without AppArmor, the annotation has no effect and the
+  pod runs unconfined without an admission error.
+- The operator emits the legacy
+  `container.apparmor.security.beta.kubernetes.io` prefix, which predates the
+  Kubernetes 1.30 `securityContext.appArmor` field. Verify the cluster version
+  still honours that annotation before rollout.
+
+For the Deployment env example and verification commands, see
+[Operator Environment — AppArmor](configuration/operators.md#apparmor) and the
+sample manifest
+[`config/samples/apparmor-enabled.yaml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/config/samples/apparmor-enabled.yaml).
 
 ## Network Security Best Practices
 

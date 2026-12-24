@@ -47,6 +47,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 • Soroban dashboard guide moved to `docs/monitoring/` and added to the mkdocs nav (#1933).
 • Documented the `make docs-ci-build` strict docs-build command in the README (#1932).
 • Dependency vulnerability scan via `cargo audit`; findings documented at `security/reports/dependency-audit-2026-11-23.md` (#1935).
+• Documented validator database schema initialization (`stellar-core new-db --conf /config/stellar-core.cfg`), when to run versus skip it, data-directory ownership for UID/GID `10000`, and the uninitialized-database troubleshooting symptom (#1866).
+• Documented the validator container command override, default `/config/stellar-core.cfg` path mapping, and cross-linked immediate-exit troubleshooting (#1865).
+• Documented `STELLAR_APPARMOR_ENABLED` in the operator environment references, operator guide, and production hardening guide, including default-off behavior, Deployment env example, and AppArmor runtime prerequisites (#1864).
+• Verified monitoring setup guide and operational runbook navigation and added cross-links from operations and documentation indexes (#1863).
 
 ### Fixed
 

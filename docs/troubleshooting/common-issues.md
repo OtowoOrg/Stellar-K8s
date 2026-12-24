@@ -343,7 +343,7 @@ See Disk Scaling Guide for PVC expansion procedures.
 
 ---
 
-## Issue 15: Validator Container Exits Immediately
+### Issue 15: Validator Container Exits Immediately
 
 **Symptoms:**
 
@@ -391,6 +391,62 @@ kubectl exec -n stellar validator-0 -- cat /config/stellar-core.cfg | head -5
 For full details on the default command, the config file path mapping, and
 customisation guidance see the
 [Validator Container Command Override](../configuration/validator-command.md) doc.
+
+---
+
+### Issue 16: Validator Fails to Start on Uninitialized Database
+
+**Symptoms:**
+
+- Validator pod stays in `CrashLoopBackOff` and never reaches SCP or ledger sync.
+- Container logs report a database or schema startup error, such as a missing
+  `schema_version` table or an uninitialized Stellar Core database, and the
+  container exits.
+
+Unlike [Issue 15](#issue-15-validator-container-exits-immediately), the container
+command is present and starts the binary; startup then fails because the local
+database schema does not exist.
+
+**Root Cause:**
+
+A fresh validator PVC is empty. Stellar Core requires a one-time
+`stellar-core new-db` pass to create its schema and local bucket state before
+the first `run`. If that initialization is skipped, the validator starts
+against an uninitialized database and crashes.
+
+**Solution:**
+
+Check the previous container logs and confirm the generated config points its
+database and bucket paths at persistent storage:
+
+```bash
+kubectl -n stellar logs validator-0 --previous
+kubectl -n stellar get configmap validator-0-config \
+  -o jsonpath='{.data.stellar-core\.cfg}' | grep -E '^(DATABASE|BUCKET_DIR_PATH)='
+```
+
+For a SQLite-backed validator, `DATABASE` should point under
+`/opt/stellar/data`, for example
+`DATABASE="sqlite3:///opt/stellar/data/stellar.db"`. Set
+`BUCKET_DIR_PATH="/opt/stellar/data/buckets"` as well if it is not already
+present.
+
+Suspend the node, make sure no validator pod is running against the PVC, then
+run the one-off initialization pod described in
+[Initialize a fresh validator database](../configuration/storage.md#initialize-a-fresh-validator-database):
+
+```bash
+kubectl -n stellar patch stellarnode validator-primary --type=merge \
+  -p '{"spec":{"suspended":true}}'
+```
+
+After `stellar-core new-db --conf /config/stellar-core.cfg` succeeds and the
+one-off pod is deleted, clear `spec.suspended` so the operator can start the
+validator again.
+
+Do **not** run `new-db` on a PVC restored from a snapshot or backup that already
+contains an initialized database, and never run it while the validator pod is
+active.
 
 ---
 

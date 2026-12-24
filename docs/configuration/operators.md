@@ -101,21 +101,54 @@ Two operational consequences:
 
 ### AppArmor
 
-AppArmor annotations are **opt-in**. Enable them with the Helm value
-`operator.appArmorEnabled: true` (default `false`), which sets
-`STELLAR_APPARMOR_ENABLED: "true"` on the operator Deployment. When the variable is
-unset or not `true`, no AppArmor annotations are emitted, so pods start on hosts
-without AppArmor (for example kind or AL2023).
+AppArmor annotations are **opt-in** and disabled by default. Enable them with
+the Helm value `operator.appArmorEnabled: true` (default `false`), which sets
+`STELLAR_APPARMOR_ENABLED: "true"` on the operator Deployment. When the variable
+is unset, empty, `false`, or any value other than case-insensitive `true`, no
+AppArmor annotations are emitted at all, so pods start on hosts without
+AppArmor (for example kind or AL2023).
 
-When enabled, for every container and init container in the pod, the operator adds:
+```bash
+helm upgrade stellar-operator charts/stellar-operator \
+  --namespace stellar-system \
+  --reuse-values \
+  --set operator.appArmorEnabled=true
+```
+
+To set the variable directly on the operator Deployment instead of through Helm
+(a Helm upgrade will overwrite this), add an env entry like:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stellar-operator
+  namespace: stellar-system
+spec:
+  template:
+    spec:
+      containers:
+        - name: stellar-operator
+          env:
+            - name: STELLAR_APPARMOR_ENABLED
+              value: "true"
+```
+
+When enabled, for every container and init container in every generated pod,
+the operator adds:
 
 ```
 container.apparmor.security.beta.kubernetes.io/<container-name>: runtime/default
 ```
 
-The annotations are set on the **pod** (`spec.template.metadata.annotations`) and
-cover all containers, with a single exception: annotations injected for Vault
-Agent seed delivery are merged in afterwards and can overwrite an entry.
+The annotations are set on generated workload pod-template metadata
+(`spec.template.metadata.annotations` on the StatefulSet/Deployment, which
+becomes `.metadata.annotations` on the running Pod) and cover all containers,
+with a single exception: annotations injected for Vault Agent seed delivery are
+merged in afterwards and can overwrite an entry.
+
+Restart the operator Deployment after changing the variable so new templates
+pick it up.
 
 Consequences to be aware of:
 
@@ -141,8 +174,14 @@ Verify what is actually set on a running pod:
 
 ```bash
 kubectl -n <namespace> get pod <node>-0 \
-  -o jsonpath='{.spec.template.metadata.annotations}'
+  -o jsonpath='{.metadata.annotations}' | jq .
 ```
+
+Expected output includes one
+`container.apparmor.security.beta.kubernetes.io/<container-name>: runtime/default`
+entry for each container in the pod. See also the
+[`config/samples/apparmor-enabled.yaml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/config/samples/apparmor-enabled.yaml)
+sample manifest, which shows the Deployment env setting in context.
 
 ## Seed environment variables
 

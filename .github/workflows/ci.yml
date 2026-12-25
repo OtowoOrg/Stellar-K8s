@@ -33,6 +33,7 @@ env:
 #           ├── helm-lint (helm changes only)                                 │ │
 #           ├── examples-smoke-test (examples changes only)                   │ │
 #           ├── api-docs (api_docs changes only)                              │ │
+#           ├── codespell (docs/, src/, *.md; always runs)                    │ │
 #           └── crd-drift (api_docs changes only)                             │ │
 #                                                                             ▼ ▼
 #                                  │ │

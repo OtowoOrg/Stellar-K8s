@@ -48,6 +48,9 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "src/**"
+  schedule:
+    # Nightly at 04:00 UTC to detect newly published CVEs.
+    - cron: "0 4 * * *"
   workflow_dispatch:
     inputs:
       image_ref:
@@ -110,8 +113,8 @@ jobs:
           push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          # Load image into local daemon for scanning (PR builds only)
-          load: ${{ github.event_name == 'pull_request' }}
+          # Load locally for PRs, scheduled scans, and default manual runs.
+          load: ${{ github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.image_ref == '') }}
           # Reuse BuildKit cache between runs
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -119,13 +122,13 @@ jobs:
       # Export the local image tar so downstream jobs can scan it without
       # repulling from a registry.
       - name: Export image tar
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.image_ref == '')
         run: |
           docker save "${{ steps.meta.outputs.tags }}" \
             | gzip > image.tar.gz
 
       - name: Upload image tar
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.image_ref == '')
         uses: actions/upload-artifact@v7
         with:
           name: image-tar
@@ -138,18 +141,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: build-image
-    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v7
 
-      - name: Download image tar (PR builds)
-        if: github.event_name == 'pull_request'
+      - name: Download locally built image tar
+        if: github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.image_ref == '')
         uses: actions/download-artifact@v8
         with:
           name: image-tar
 
-      - name: Load image into Docker (PR builds)
-        if: github.event_name == 'pull_request'
+      - name: Load locally built image into Docker
+        if: github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.image_ref == '')
         run: docker load < image.tar.gz
 
       - name: Resolve image reference
@@ -157,7 +159,7 @@ jobs:
         run: |
           if [[ -n "${{ inputs.image_ref }}" ]]; then
             echo "ref=${{ inputs.image_ref }}" >> "$GITHUB_OUTPUT"
-          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
+          elif [[ "${{ github.event_name }}" != "push" ]]; then
             # Use the first tag from the metadata output
             TAG=$(docker images --format "{{.Repository}}:{{.Tag}}" | head -1)
             echo "ref=${TAG}" >> "$GITHUB_OUTPUT"
@@ -201,7 +203,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: build-image
-    if: github.event_name == 'pull_request'
     # Grype scan is advisory: findings surface in SARIF but do not gate CI.
     # Any Grype-only critical finding should trigger a Trivy DB sync and be
     # escalated to a security issue if Trivy does not catch it within 48h.
@@ -209,14 +210,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Download image tar (PR builds)
-        if: github.event_name == 'pull_request'
+      - name: Download locally built image tar
+        if: github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.image_ref == '')
         uses: actions/download-artifact@v8
         with:
           name: image-tar
 
-      - name: Load image into Docker (PR builds)
-        if: github.event_name == 'pull_request'
+      - name: Load locally built image into Docker
+        if: github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.image_ref == '')
         run: docker load < image.tar.gz
 
       - name: Resolve image reference
@@ -224,7 +225,7 @@ jobs:
         run: |
           if [[ -n "${{ inputs.image_ref }}" ]]; then
             echo "ref=${{ inputs.image_ref }}" >> "$GITHUB_OUTPUT"
-          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
+          elif [[ "${{ github.event_name }}" != "push" ]]; then
             TAG=$(docker images --format "{{.Repository}}:{{.Tag}}" | head -1)
             echo "ref=${TAG}" >> "$GITHUB_OUTPUT"
           else
@@ -257,26 +258,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: build-image
-    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v7
 
-      - name: Download image tar (PR builds)
-        if: github.event_name == 'pull_request'
+      - name: Download locally built image tar
+        if: github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.image_ref == '')
         uses: actions/download-artifact@v8
         with:
           name: image-tar
 
-      - name: Load image (PR builds)
-        if: github.event_name == 'pull_request'
+      - name: Load locally built image into Docker
+        if: github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.image_ref == '')
         run: docker load < image.tar.gz
 
       - name: Resolve image reference
         id: resolve
         run: |
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+          if [[ "${{ github.event_name }}" != "push" && -z "${{ inputs.image_ref }}" ]]; then
             TAG=$(docker images --format "{{.Repository}}:{{.Tag}}" | head -1)
             echo "ref=${TAG}" >> "$GITHUB_OUTPUT"
+          elif [[ -n "${{ inputs.image_ref }}" ]]; then
+            echo "ref=${{ inputs.image_ref }}" >> "$GITHUB_OUTPUT"
           else
             echo "ref=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}" \
               >> "$GITHUB_OUTPUT"

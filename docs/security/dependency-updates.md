@@ -11,21 +11,25 @@ Automated updates are provided by **[Dependabot](https://docs.github.com/en/code
 
 ## How automated PRs are identified
 
-Dependabot opens pull requests on a **monthly Monday** schedule for these ecosystems:
+Dependabot opens pull requests on a **weekly** schedule for these ecosystems:
 
 | Ecosystem | What it updates | Typical PR signals |
 |-----------|-----------------|--------------------|
 | `cargo` | Root `Cargo.toml` / `Cargo.lock` | Author `app/dependabot`; labels `dependencies`, `rust`; commit prefix `deps` |
 | `github-actions` | Actions used under `.github/` | Labels `dependencies`, `github-actions`; commit prefix `ci` |
 | `docker` | Root `Dockerfile` / `Dockerfile.dev` base images | Labels `dependencies`, `docker`; commit prefix `build` |
+| `helm` | `charts/stellar-operator/Chart.yaml` dependencies | Labels `dependencies`, `helm`; commit prefix `chart` |
+| `npm` | Frontend dependency manifests and available lockfiles | Labels `dependencies`, `npm`; commit prefix `deps` |
+| `pip` | Root `requirements.txt` (documentation tooling) | Labels `dependencies`, `python`; commit prefix `deps` |
 
 Additional cues:
 
 - Branch names usually start with `dependabot/`
 - Cargo updates are grouped (production minor/patch, kubernetes client, tokio, serialization, tracing, security crates)
-- GitHub Actions updates are grouped into a single monthly PR when possible
+- GitHub Actions updates are grouped into a single weekly PR when possible
+- npm updates cover frontend projects that declare dependencies; Python updates cover the root documentation requirements.
 
-Security advisories may also produce Dependabot alerts/PRs outside the monthly cadence when GitHub Dependabot security updates are enabled for the repository.
+Security advisories may also produce Dependabot alerts/PRs outside the weekly cadence when GitHub Dependabot security updates are enabled for the repository.
 
 ---
 

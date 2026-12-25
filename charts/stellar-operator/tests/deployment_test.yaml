@@ -235,6 +235,9 @@ tests:
       - equal:
           path: spec.template.spec.securityContext.runAsUser
           value: 65532
+      - equal:
+          path: spec.template.spec.securityContext.seccompProfile.type
+          value: RuntimeDefault
 
   - it: applies container security context
     asserts:

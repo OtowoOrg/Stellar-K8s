@@ -22,10 +22,11 @@ Out of scope: Third-party Kubernetes clusters, underlying infrastructure, and us
 
 ### Security Contact
 
-For security vulnerabilities, please **do not** use the public issue tracker. Instead, report security issues privately to:
+For security vulnerabilities, please **do not** use the public issue tracker. Instead, report security issues privately.
 
-**Email**: security@stellar.org  
-**Subject**: [stellar-k8s] Security Vulnerability Report
+**Preferred:** Use GitHub's private vulnerability reporting for this repository (Security tab → "Report a vulnerability") when available.  
+**Email:** security@stellar.org  
+**Subject:** `[stellar-k8s] Security Vulnerability Report`
 
 ### What to Include
 

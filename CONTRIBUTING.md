@@ -433,6 +433,7 @@ If you need help with your contribution, here are the best places to ask:
 - **Issue Tracker**: For bug reports and feature requests (use the appropriate template)
 - **PR Comments**: For questions about a specific pull request
 - **Codeowners**: Tag the relevant team via the [CODEOWNERS](.github/CODEOWNERS) file for path-specific questions
+- **Security vulnerabilities**: Follow [SECURITY.md](SECURITY.md); do not open public issues for vulnerabilities
 
 ### Before Asking
 

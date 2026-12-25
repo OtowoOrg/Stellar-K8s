@@ -14,6 +14,7 @@ Stellar-K8s supports multiple strategies for managing sensitive credentials, fro
 | KMS integration | [Advanced Secret Management with KMS](../secret-management-kms.md) | AWS KMS, Azure Key Vault, GCP Cloud KMS |
 | Automated rotation | [Secret Rotation](../secret-rotation.md) | Zero-downtime database credential rotation |
 | All rotation workflows | [Rotation Workflows](../rotation-workflows.md) | Unified guide for secrets, certs, and passphrases |
+| Rotation without downtime check | [Verify Rotation Without Downtime](../secret-rotation.md#verify-rotation-without-downtime) | `make secret-rotation-check` (`DRY_RUN=1` for a plan without a cluster) |
 | HashiCorp Vault | [Vault + Stellar Tutorial](../vault-stellar-tutorial.md) | Production Vault Agent Injector pattern |
 | Production hardening | [Security Hardening Guide](../production-security-hardening.md) | Full security posture for production |
 | External Secrets Operator | [ExternalSecret chart template](https://github.com/OtowoOrg/Stellar-K8s/blob/main/charts/stellar-operator/templates/externalsecret.yaml) | ESO integration via Helm |

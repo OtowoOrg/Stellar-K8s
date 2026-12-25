@@ -16,7 +16,7 @@
 #
 # Usage:
 #   ./scripts/preflight.sh              # check tools + versions
-#   ./scripts/preflight.sh --labels     # also verify GitHub repo labels
+#   ./scripts/preflight.sh --labels     # also compare GitHub repo labels with .github/labels.txt (read-only)
 #   REPO=OtowoOrg/Stellar-K8s ./scripts/preflight.sh --labels
 #
 # Exit codes: 0 = all pass, 1 = one or more checks failed.
@@ -49,8 +49,6 @@ declare -A VERSIONED_TOOLS=(
   [helm]="${HELM_VERSION}|Install Helm 3: https://helm.sh/docs/intro/install/"
 )
 
-# Labels that must exist in the GitHub repo before issue automation runs.
-REQUIRED_LABELS=("ci" "security" "stellar-wave" "maintenance" "hygiene")
 
 # --------------------------------------------------------------------------- #
 # Helpers
@@ -184,24 +182,12 @@ check_labels() {
     return 0
   fi
 
+  # Read-only comparison against .github/labels.txt. Never creates or deletes labels.
   local errors=0
-  existing=$(gh label list --repo "${repo}" --json name --limit 200 \
-    | python3 -c "import sys,json; print('\n'.join(l['name'] for l in json.load(sys.stdin)))" \
-    2>/dev/null || true)
-
-  for label in "${REQUIRED_LABELS[@]}"; do
-    if echo "${existing}" | grep -qx "${label}"; then
-      pass "label '${label}' exists"
-    else
-      warn "label '${label}' missing — creating..."
-      if gh label create "${label}" --repo "${repo}" --color "ededed" &>/dev/null; then
-        pass "label '${label}' created"
-      else
-        fail "could not create label '${label}'"
-        (( errors++ )) || true
-      fi
-    fi
-  done
+  if ! bash "${SCRIPT_DIR}/check-labels.sh" --repo "${repo}"; then
+    fail "live labels differ from .github/labels.txt (see above)"
+    (( errors++ )) || true
+  fi
 
   return "${errors}"
 }

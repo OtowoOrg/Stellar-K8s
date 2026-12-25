@@ -88,6 +88,33 @@ and `ci` vs `ci-cd`. Out of 82 open issues, 1 issue (`#1857`,
 `Test: Remove unused workflow triggers`) had no labels. No live labels or issues
 were modified as part of this documentation update.
 
+## Check the catalog automatically
+
+The label catalog that the repository expects is committed in
+[`.github/labels.txt`](../../.github/labels.txt), one exact name per line.
+Compare it with the live catalog using a read-only script:
+
+```bash
+make check-labels                          # OtowoOrg/Stellar-K8s
+make check-labels REPO=<owner>/<name>      # another repository
+bash scripts/check-labels.sh --live FILE   # offline: compare a saved list of names
+```
+
+The script runs `gh label list` (read access is enough) and prints:
+
+- `MISSING`: names in `.github/labels.txt` that do not exist in the repository.
+- `UNEXPECTED`: names in the repository that are not in `.github/labels.txt`.
+
+It exits 0 when the two lists match and 1 when either list has entries. It never
+creates, renames or deletes a label. `scripts/preflight.sh --labels` runs the
+same comparison and reports it as a failure instead of creating the missing
+labels. The offline test, `bash scripts/tests/check-labels-test.sh`, uses
+fixtures in `scripts/tests/fixtures/labels/` and needs no GitHub access.
+
+When a maintainer approves a label change, update `.github/labels.txt` in the
+same pull request. Either create the label on GitHub first, or remove the line
+if the label is retired. Until then, the check keeps reporting it.
+
 ## Review open issues
 
 ```bash

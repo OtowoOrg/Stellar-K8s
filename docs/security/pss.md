@@ -51,6 +51,9 @@ securityContext:
 - `runAsUser/runAsGroup/fsGroup: 10000` — explicit non-root UID/GID for all processes and volume ownership.
 - `seccompProfile: RuntimeDefault` — applies the container runtime's default seccomp filter, blocking ~300 dangerous syscalls.
 
+The Helm chart also defaults pod-level `seccompProfile.type` to `RuntimeDefault`
+in [`values.yaml`](../../charts/stellar-operator/values.yaml).
+
 ---
 
 ## Container Security Context

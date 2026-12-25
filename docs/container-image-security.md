@@ -10,7 +10,8 @@ Cosign supply-chain signing, and the deployment gate policy.
 ## Pipeline Overview
 
 The [`.github/workflows/container-image-security.yml`](https://github.com/OtowoOrg/Stellar-K8s/blob/main/.github/workflows/container-image-security.yml)
-workflow runs on every PR, every push to `main`, and nightly.
+workflow scans pull requests, relevant pushes to `main`, nightly builds, and
+manual runs.
 
 ```
 build-image ──► trivy-scan  ──► sign-image ──► verify-signature
@@ -33,11 +34,12 @@ build-image ──► trivy-scan  ──► sign-image ──► verify-signatur
 
 ### Trivy (primary gate)
 
-Trivy runs two passes on every PR:
+Trivy runs two passes on pull requests, main pushes, nightly builds, and manual
+runs:
 
 1. **Report pass** — scans for `CRITICAL` and `HIGH` severity CVEs and uploads
    a SARIF file to the GitHub Security tab.
-2. **Gate pass** — scans for `CRITICAL` CVEs that have an upstream fix
+2. **Gate pass** — scans for `CRITICAL` and `HIGH` CVEs that have an upstream fix
    available (`ignore-unfixed: true`).  The job exits with code `1` if any
    are found, **blocking the merge**.
 
@@ -55,8 +57,8 @@ update within 48 hours.
 
 ### Nightly scans
 
-The workflow runs nightly at 04:00 UTC to detect newly published CVEs against
-the latest `main` image, independent of code changes.
+The workflow builds and scans the current `main` source nightly at 04:00 UTC to
+detect newly published CVEs, independent of code changes.
 
 ---
 

@@ -33,6 +33,7 @@ env:
 #           ├── helm-lint (helm changes only)                                 │ │
 #           ├── examples-smoke-test (examples changes only)                   │ │
 #           ├── api-docs (api_docs changes only)                              │ │
+#           ├── codespell (docs/, src/, *.md; always runs)                    │ │
 #           └── crd-drift (api_docs changes only)                             │ │
 #                                                                             ▼ ▼
 #                                  │ │
@@ -769,8 +770,11 @@ jobs:
         with:
           version: "3.14.0"
 
-      - name: Strict lint chart (default values)
+      - name: Strict lint and render every chart (default values)
         run: make helm-lint
+
+      - name: Offline tests for the chart lint script
+        run: bash scripts/tests/helm-lint-charts-test.sh
 
       - name: Helm lint operator chart
         run: helm lint charts/stellar-operator --strict

@@ -196,8 +196,10 @@ Run the operator with `--namespace=stellar-system --watch-namespace=stellar` (or
 Then run:
 
 ```bash
-bash examples/security/audit-rbac.sh
+make rbac-audit
 ```
+
+This wraps `bash examples/security/audit-rbac.sh`, which requires `kubectl` pointed at the target cluster. It is also run as part of `make security-review`.
 
 For different names, edit the static manifest names and pass matching audit values:
 
@@ -226,6 +228,8 @@ bash examples/security/audit-rbac.sh
 ```
 
 A clean gate means the primary reconciliation succeeds, the stock background watches do not emit RBAC errors, restricted PSS accepts compliant node pods and rejects privileged pods, and high-risk permissions remain denied.
+
+For the recurring review of bindings, repository access and secret access that keeps this profile current, see [Periodic Access Review](access-review.md).
 
 ## Security-review rejection criteria
 

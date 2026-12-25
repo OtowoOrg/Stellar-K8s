@@ -22,10 +22,11 @@ Out of scope: Third-party Kubernetes clusters, underlying infrastructure, and us
 
 ### Security Contact
 
-For security vulnerabilities, please **do not** use the public issue tracker. Instead, report security issues privately to:
+For security vulnerabilities, please **do not** use the public issue tracker. Instead, report security issues privately.
 
-**Email**: security@stellar.org  
-**Subject**: [stellar-k8s] Security Vulnerability Report
+**Preferred:** Use GitHub's private vulnerability reporting for this repository (Security tab → "Report a vulnerability") when available.  
+**Email:** security@stellar.org  
+**Subject:** `[stellar-k8s] Security Vulnerability Report`
 
 ### What to Include
 
@@ -107,7 +108,7 @@ The target runs the following checks and fails if any of them report a finding:
 | ----- | ------ | ---------------- |
 | Secret scanning | `scripts/check-secrets.sh` | Stellar-specific secret patterns, shell echo hygiene, GitHub Actions secret safety, Dockerfile hygiene, Rust source literals |
 | Filesystem vulnerability scan | `scripts/trivy-fs.sh` | Known CVEs in dependencies, lockfiles, and configuration files |
-| RBAC audit | `examples/security/audit-rbac.sh` | Example manifests and RBAC rules follow least-privilege practices |
+| RBAC audit | `examples/security/audit-rbac.sh` (`make rbac-audit`) | Example manifests and RBAC rules follow least-privilege practices |
 
 When to run it:
 

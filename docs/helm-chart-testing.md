@@ -17,8 +17,12 @@ CI runs the same targets from `.github/workflows/ci.yml` (`helm-lint`,
 `helm-upgrade-test`, `yaml-schema-validate`). Pin: Helm **3.14.0**,
 helm-unittest **v0.5.1**.
 
-`make helm-lint` runs `helm lint charts/stellar-operator --strict`: chart errors
-and lint warnings fail the check. It needs Helm but no Kubernetes cluster.
+`make helm-lint` runs `scripts/helm-lint-charts.sh`. It finds every directory
+directly under `charts/` that contains a `Chart.yaml` and, for each one, runs
+`helm lint <chart> --strict` (warnings fail) followed by `helm template` with
+the chart's default values, so template errors fail too. It needs Helm but no
+Kubernetes cluster. The script exits 2 if no chart is found. Its offline tests,
+which use a stub `helm`, run with `bash scripts/tests/helm-lint-charts-test.sh`.
 The existing `helm-lint` CI job runs on pull requests and pushes to `main` when
 charts, CRDs, samples, examples, the Makefile, or the CI workflow change.
 For manual verification, run `make helm-lint` and expect an exit status of zero

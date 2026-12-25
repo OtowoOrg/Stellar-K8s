@@ -1,0 +1,53 @@
+# Labels this repository expects in its GitHub catalog (one exact name per line).
+# Reviewed on 2026-12-23. Checked by scripts/check-labels.sh (make check-labels).
+# Keep the entries that issue templates, preflight and automation depend on.
+# Add or remove a line only after maintainer review (see docs/development/issue-label-review.md).
+200-points
+ai-ops
+architecture
+automation
+autoscaling
+bug
+capacity-management
+ci
+ci-cd
+compliance
+cost-optimization
+disaster-recovery
+documentation
+duplicate
+dx
+enhancement
+epic
+feature
+gitops
+good first issue
+good-first-issue
+help wanted
+high-availability
+invalid
+kubernetes
+logic
+maintenance
+monitoring
+multi-tenancy
+needs-triage
+networking
+observability
+operations
+optimization
+performance
+phase-3
+platform
+question
+reliability
+rust
+scp-analytics
+security
+soroban
+Stellar Wave
+stellar-wave
+testing
+upgrades
+wontfix
+hygiene

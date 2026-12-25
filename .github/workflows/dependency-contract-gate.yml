@@ -50,7 +50,7 @@ jobs:
       - name: Setup Rust
         uses: ./.github/actions/setup-rust
         with:
-          cache-key: "dependency-contract-gate"
+          cache-key: "dep-contract-gate"
 
       - name: Build the gate
         run: cargo build --locked --bin dependency-upgrade-gate

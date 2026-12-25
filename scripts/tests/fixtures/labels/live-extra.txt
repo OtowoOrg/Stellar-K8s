@@ -1,0 +1,5 @@
+bug
+enhancement
+stellar-wave
+Good First Issue
+triage

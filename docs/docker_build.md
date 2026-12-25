@@ -38,20 +38,38 @@ DOCKER_BUILDKIT=1 docker build \
 
 ## Purging local build cache
 
-Run `make docker-cache-purge` to remove all unused build cache on the current
-Docker daemon. Docker asks for confirmation before pruning and reports the
-reclaimed disk space. This is daemon-wide, so other projects using that daemon
-may also need to rebuild their cached layers. The next build may be slower.
+`make docker-cache-purge` shows a project-scoped plan of what Docker would
+prune. It only prunes when you pass both `DRY_RUN=0` and `CONFIRM=yes`:
 
-The target uses `docker builder prune --all`; it does not prune application
-images, containers, or volumes. It is an explicit maintenance command and is
-not part of `make clean`, build targets, or CI. Remote registry and GitHub Actions
-caches, and separate Buildx builders, are outside its scope.
+```bash
+make docker-cache-purge                                   # dry run (default), scope all
+make docker-cache-purge SCOPE=images                      # dry run, images only
+make docker-cache-purge DRY_RUN=0 CONFIRM=yes             # prune the planned scope
+make docker-cache-purge DRY_RUN=0 CONFIRM=yes SCOPE=cache BUILDER=<name> UNTIL=168h
+```
 
-To verify manually, inspect `docker system df` before and after running the
-target, confirm the prune prompt, and check Docker's reclaimed-space report.
-Reclaiming zero bytes is valid when there is no unused build cache.
-See [Docker's builder prune reference](https://docs.docker.com/reference/cli/docker/builder/prune/)
+The same script, `scripts/docker-cache-purge.sh`, backs the manual GitHub
+workflow **Docker Cache Purge**. Its inputs are `dry_run` (checked by default),
+`confirmation` (must be `yes` to prune) and `scope`.
+
+What the scope covers, as Docker allows it:
+
+| Scope | Removed by a real run | Limit |
+| --- | --- | --- |
+| `images` | Dangling (untagged) images that carry the label `org.opencontainers.image.source=https://github.com/stellar/stellar-k8s` (override with `LABEL=`). | Tagged images, containers and volumes are never removed. |
+| `cache` | Unused BuildKit build cache records of the selected builder (`BUILDER=`, default: the current builder). `UNTIL=<age>` keeps records used more recently. `ALL_CACHE=1` also removes unused records that are not dangling. | Docker has no project or label filter for build-cache records, so this scope is **builder-wide**. Other projects that use the same builder lose their unused cache too. Use a dedicated builder with `BUILDER=` to limit it. |
+
+The dry run lists the dangling project images it would remove and prints the
+`docker buildx du` summary for the cache, followed by the exact prune command.
+Nothing is removed in dry-run mode, and a prune without `CONFIRM=yes` is
+refused with exit status 2.
+
+The target does not prune application images that are tagged, containers, or
+volumes, and it is not part of `make clean`, build targets, or CI. Remote
+registry and GitHub Actions caches are outside its scope. To verify manually,
+inspect `docker system df` before and after a real run. Reclaiming zero bytes
+is valid when there is nothing unused to remove. See Docker's
+[builder prune reference](https://docs.docker.com/reference/cli/docker/builder/prune/)
 for details.
 
 ## Pruning dangling local images

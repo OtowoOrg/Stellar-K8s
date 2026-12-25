@@ -388,9 +388,101 @@ Also verify the config `ConfigMap` volume is correctly mounted:
 kubectl exec -n stellar validator-0 -- cat /config/stellar-core.cfg | head -5
 ```
 
+**Another common cause: uninitialized database**
+
+If the command is correct but the container exits with a database error,
+the data volume may need initialization. Fresh PVCs require a one-time
+`stellar-core new-db` pass before the first start. See
+[Database initialization for fresh volumes](../configuration/storage.md#database-initialization-for-fresh-volumes)
+and [Issue 16: Database Schema Initialization Error](#issue-16-database-schema-initialization-error) below.
+
 For full details on the default command, the config file path mapping, and
 customisation guidance see the
 [Validator Container Command Override](../configuration/validator-command.md) doc.
+
+---
+
+### Issue 16: Database Schema Initialization Error
+
+**Symptoms:**
+
+```
+validator-0   0/1   Error
+```
+
+Logs show:
+
+```
+exception 'Could not open SQL ledger state database'
+  what: unable to open database file
+```
+
+or
+
+```
+Database schema version mismatch
+```
+
+**Root Cause:**
+
+The persistent volume is fresh and has not been initialized with the
+`stellar-core new-db` command. The validator container expects an existing
+SQLite schema under `/opt/stellar/data` but finds none.
+
+**Solution:**
+
+Initialize the data directory before starting the validator. See
+[Database initialization for fresh volumes](../configuration/storage.md#database-initialization-for-fresh-volumes)
+for the full procedure using an init container or a standalone Job.
+
+Quick fix with a one-off Job:
+
+```yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: init-validator-db
+  namespace: stellar
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init
+          image: stellar/stellar-core:latest
+          command:
+            - /usr/bin/stellar-core
+            - new-db
+            - --conf
+            - /config/stellar-core.cfg
+          volumeMounts:
+            - name: data
+              mountPath: /opt/stellar/data
+            - name: config
+              mountPath: /config
+              readOnly: true
+          securityContext:
+            runAsUser: 10000
+            runAsGroup: 10000
+            fsGroup: 10000
+            allowPrivilegeEscalation: false
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: validator-data  # Replace with your PVC name
+        - name: config
+          configMap:
+            name: validator-config  # Replace with your ConfigMap name
+```
+
+Wait for the Job to complete:
+
+```bash
+kubectl wait --for=condition=complete --timeout=120s job/init-validator-db -n stellar
+```
+
+Then recreate the validator pod. It will start successfully against the
+initialized volume.
 
 ---
 

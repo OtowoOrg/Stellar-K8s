@@ -32,11 +32,12 @@
 	fmt fmt-check lint lint-strict lint-all shellcheck codespell audit verify-mtls security-scan security-all security-report \
 	build test chaos-test chaos-drill chaos-report ci-local quick watch \
 	docker-build docker-build-ci docker-multiarch docker-cache-purge docker-image-prune prune-registry \
+	check-labels test-ops-scripts \
 	dev-setup dev-setup-rust dev-setup-tools dev-setup-hooks health-check pre-commit pre-commit-install run run-local run-dev \
 	install-crd apply-samples crd-gen regenerate completions completions-bash completions-zsh completions-fish \
 	helm-lint helm-unittest helm-upgrade-test link-check link-check-all changelog \
 	generate-api-docs check-api-docs generate-openapi-spec check-openapi-spec docs-lint \
-	docs-build docs-serve docs-ci-build nav-coverage link-integrity link-integrity-full security-review \
+	docs-build docs-serve docs-ci-build nav-coverage link-integrity link-integrity-full security-review rbac-audit \
 	third-party-licenses check-third-party-licenses \
 	benchmark benchmark-webhook benchmark-all \
 	benchmark-crd benchmark-helm benchmark-api benchmark-reconciliation \
@@ -59,9 +60,11 @@
 	argocd-sync \
 	federation-secrets-sync \
 	flux-sync flux-validate \
+	policy-sync \
 	cost-estimate cost-estimate-check \
 	capacity-plan capacity-plan-check \
 	issue-types-check \
+	platform-epics-check \
 	check-api-contract check-api-coverage check-breaking-changes \
 	crd-benchmark \
 	compliance-test \
@@ -114,6 +117,7 @@ help: ## Show this help
 	@echo '  make tag-release TAG=vX.Y.Z      Create an annotated release tag [PUSH=1] [DRY_RUN=1]'
 	@echo '  make tag-chart                   Create chart tag chart-vX.Y.Z from Chart.yaml [PUSH=1] [DRY_RUN=1]'
 	@echo '  make security-review             Run secret scan, Trivy filesystem scan and RBAC audit'
+	@echo '  make rbac-audit                  Run RBAC least-privilege audit (needs kubectl + cluster; see docs/security/rbac-hardening.md)'
 	@echo ''
 	@echo 'Workflows:'
 	@echo '  make quickstart                  End-to-end local quickstart (kind cluster)'
@@ -170,15 +174,6 @@ audit: ## Fast dependency audit using .cargo/audit.toml (#2088)
 vuln-scan: ## Local Trivy filesystem/IaC vulnerability scan (#2089)
 	@echo "→ Running Trivy filesystem vulnerability scan..."
 	@bash scripts/trivy-fs.sh
-
-release-notes: ## Preview GitHub release notes (pass OUTPUT=<file> to write to a file) (#2090)
-	@echo "→ Generating release notes..."
-	@bash scripts/generate-release-notes.sh $(if $(OUTPUT),--output "$(OUTPUT)",)
-
-bump-version: ## Bump chart version (dry-run by default; pass ARGS=--apply to write) (#2091)
-	@echo "→ Bumping chart version..."
-	@bash scripts/bump-chart-version.sh $(if $(ARGS),$(ARGS),--dry-run)
-	@echo "  Follow-up tagging steps: make tag-release TAG=vX.Y.Z / make tag-chart"
 
 audit-quick: ## Fast dependency audit (cargo audit + cargo deny only, no license/build gates)
 	@bash scripts/dep-gate.sh --quick
@@ -278,7 +273,6 @@ bump-version: ## Validate and apply a version bump: make bump-version VERSION=x.
 	@test -n "$(VERSION)" || { echo "usage: make bump-version VERSION=x.y.z"; exit 1; }
 	@python3 scripts/semver_gate.py "$(VERSION)"
 	@bash scripts/bump-chart-version.sh "$(VERSION)"
-=======
 
 # ── Manifest validation & drift ───────────────────────────────────────────────
 
@@ -380,9 +374,9 @@ chaos-report: ## Aggregate chaos drill results into a summary report (scripts/ag
 
 # ── Docker ────────────────────────────────────────────────────────────────────
 
-docker-cache-purge: ## Purge all unused Docker builder cache (asks for confirmation)
-	@echo "→ Purging unused build cache on the current Docker daemon..."
-	$(DOCKER) builder prune --all
+docker-cache-purge: ## Project-scoped Docker prune plan; prune with DRY_RUN=0 CONFIRM=yes [SCOPE=images|cache|all] [BUILDER=<name>] [UNTIL=<age>]
+	@DRY_RUN="$(or $(DRY_RUN),1)" CONFIRM="$(CONFIRM)" SCOPE="$(or $(SCOPE),all)" LABEL="$(LABEL)" BUILDER="$(BUILDER)" UNTIL="$(UNTIL)" ALL_CACHE="$(or $(ALL_CACHE),0)" DOCKER="$(DOCKER)" \
+		bash scripts/docker-cache-purge.sh
 
 prune-registry: ## Dry-run plan of stale GHCR image versions (needs gh + jq; dry run only; use the script with --delete to delete) (#2095)
 	@bash scripts/prune-registry-images.sh
@@ -462,12 +456,6 @@ federation-secrets-sync: ## Sync federation secrets between clusters (skips when
 
 dead-code-report: ## Generate the informational dead-code report at target/reports/dead-code-report.md (#1776)
 	@bash scripts/dead-code-report.sh
-
-check-stale-samples: ## Validate sample manifests against the current CRD schema (CI helper) (#1882)
-	@bash scripts/check-stale-samples.sh $(ARGS)
-
-audit-features: ## Audit unused crate features and dead imports (CI helper; pass ARGS=--report) (#1882)
-	@bash scripts/audit-features.sh $(ARGS)
 
 check-benchmark-sanity: ## Verify benchmark baselines and reproducibility (CI helper) (#1882)
 	@bash scripts/check-benchmark-sanity.sh $(ARGS)
@@ -585,6 +573,10 @@ security-review: ## Run the full security review gate (secret scan + Trivy fs + 
 	@echo ""
 	@echo "✓ Security review complete"
 
+rbac-audit: ## Audit RBAC least-privilege profile against a live cluster (examples/security/audit-rbac.sh)
+	@echo "→ Running RBAC audit..."
+	@bash examples/security/audit-rbac.sh
+
 # ── Kubernetes ────────────────────────────────────────────────────────────────
 
 install-crd: ## Install CRDs
@@ -695,13 +687,22 @@ completions: ## Generate shell completion scripts
 	@echo "  Zsh:  Copy completions/_stellar-operator to your fpath"
 	@echo "  Fish: Copy completions/stellar-operator.fish to ~/.config/fish/completions/"
 
-helm-lint: ## Strict Helm lint check (warnings fail)
-	@echo "→ Linting Helm charts..."
-	helm lint charts/stellar-operator --strict
+helm-lint: ## Strict lint and default-values render of every chart under charts/
+	@echo "→ Linting and rendering every Helm chart under charts/..."
+	@bash scripts/helm-lint-charts.sh
 
-argocd-sync: ## Sync an ArgoCD application (requires APP=<application>)
-	@test -n "$(APP)" || { echo "usage: make argocd-sync APP=<application>"; exit 1; }
-	argocd app sync "$(APP)"
+argocd-sync: ## Sync an Argo CD app and wait for health (APP=<app> required; DRY_RUN=1 prints commands only; TIMEOUT=<s>)
+	@APP="$(APP)" DRY_RUN="$(or $(DRY_RUN),0)" TIMEOUT="$(or $(TIMEOUT),300)" ARGOCD_SERVER="$(ARGOCD_SERVER)" ARGOCD_GRPC_WEB="$(ARGOCD_GRPC_WEB)" \
+		bash scripts/argocd-sync.sh
+
+check-labels: ## Read-only check of live repo labels against .github/labels.txt (REPO=owner/name optional)
+	@bash scripts/check-labels.sh $(if $(REPO),--repo "$(REPO)",)
+
+test-ops-scripts: ## Offline tests for the label, docker-cache-purge, helm-lint and argocd-sync scripts
+	@bash scripts/tests/check-labels-test.sh
+	@bash scripts/tests/docker-cache-purge-test.sh
+	@bash scripts/tests/helm-lint-charts-test.sh
+	@bash scripts/tests/argocd-sync-test.sh
 
 # ── Issue #1833: Flux CD sync ────────────────────────────────────────────────
 
@@ -721,6 +722,13 @@ flux-validate: ## Render and validate the Flux manifests under examples/flux (#1
 		echo "• flux CLI not installed - skipped 'flux build' (see docs/gitops/flux.md)"; \
 	fi
 	@echo "✓ Flux manifests validated"
+
+# ── Policy sync: apply the Kyverno policy suite (policy/kyverno-policies.yaml) ─
+
+policy-sync: ## Apply the Kyverno policy suite to the current cluster (DRY_RUN=1 runs a client-side dry run)
+	@command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required to sync policies"; exit 1; }
+	@test -f policy/kyverno-policies.yaml || { echo "missing policy/kyverno-policies.yaml"; exit 1; }
+	kubectl apply -f policy/kyverno-policies.yaml $(if $(filter 1 true,$(DRY_RUN)),--dry-run=client,)
 
 # ── Issue #1834: cost estimate ───────────────────────────────────────────────
 
@@ -750,6 +758,12 @@ issue-types-check: ## Validate the first-class issue type registry (#1836)
 	@echo "→ Validating first-class issue type registry..."
 	@python3 scripts/issue_template_lint.py --registry-only
 	@echo "✓ First-class issue type registry is valid"
+
+platform-epics-check: ## Validate capacity, cost, issue types, and Flux setup (#2080-#2083)
+	$(MAKE) capacity-plan-check
+	$(MAKE) cost-estimate-check
+	$(MAKE) issue-template-lint
+	$(MAKE) flux-validate
 
 dev-setup: ## Setup dev environment
 	rustup update stable

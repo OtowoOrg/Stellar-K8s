@@ -355,6 +355,7 @@ Every pull request against `main` runs [`.github/workflows/ci.yml`](.github/work
 | `make issue-types-check` | `.github/issue-types.yml` registry matches `.github/ISSUE_TEMPLATE/` |
 | `make cost-estimate-check` | `config/cost-estimate.yaml` pricing model validation |
 | `make capacity-plan-check` | `config/capacity-planning.yaml` forecast config validation |
+| `make platform-epics-check` | Combined capacity, cost, issue form, and Flux validation |
 | `make nav-coverage` | every `mkdocs.yml` nav path exists |
 | `make docs-ci-build` | `mkdocs build --strict` |
 
@@ -432,6 +433,7 @@ If you need help with your contribution, here are the best places to ask:
 - **Issue Tracker**: For bug reports and feature requests (use the appropriate template)
 - **PR Comments**: For questions about a specific pull request
 - **Codeowners**: Tag the relevant team via the [CODEOWNERS](.github/CODEOWNERS) file for path-specific questions
+- **Security vulnerabilities**: Follow [SECURITY.md](SECURITY.md); do not open public issues for vulnerabilities
 
 ### Before Asking
 

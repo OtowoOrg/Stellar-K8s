@@ -24,7 +24,10 @@
 /Dockerfile                    @stellar-k8s-maintainers @devops-team
 /Dockerfile.dev                @devops-team
 /bundle.Dockerfile             @devops-team
-/docker-compose*.yml           @devops-team
+/docker-compose.yml            @devops-team
+/docker-compose.dev.yml        @devops-team
+/docker-compose.monitoring.yml @devops-team
+/docker-compose.tracing.yml    @devops-team
 /Tiltfile                      @devops-team
 /skaffold.yaml                 @devops-team
 /charts/                       @stellar-k8s-maintainers @devops-team
@@ -38,12 +41,17 @@
 /src/controller/               @stellar-k8s-maintainers @kubernetes-experts
 /src/crd/                      @stellar-k8s-maintainers @kubernetes-experts
 /src/scheduler/                @stellar-k8s-maintainers @kubernetes-experts
+/src/bin/                      @stellar-k8s-maintainers @kubernetes-experts
+/src/delegation/               @stellar-k8s-maintainers @kubernetes-experts
+/src/egress_synthesis/         @stellar-k8s-maintainers @kubernetes-experts
+/src/latency/                  @stellar-k8s-maintainers @kubernetes-experts
 /controller/                   @stellar-k8s-maintainers @kubernetes-experts
 
 # ==============================================================================
 # SECURITY & COMPLIANCE
 # ==============================================================================
 /src/security/                 @security-team
+/src/audit_ledger/             @security-team
 /src/webhook/                  @security-team
 /src/namespace_security/       @security-team
 /src/secrets_broker.rs         @security-team
@@ -97,6 +105,7 @@
 /src/schema_evolution.rs       @data-team
 /src/schema_registry.rs        @data-team
 /src/sql.rs                    @data-team
+/src/config_mgmt/              @data-team @stellar-k8s-maintainers
 /db/                           @data-team
 
 # ==============================================================================
@@ -124,6 +133,7 @@
 /src/chaos/                    @sre-team
 /src/degradation/              @sre-team
 /src/runbook.rs                @sre-team
+/src/commands/                 @sre-team @stellar-k8s-maintainers
 /.github/workflows/chaos-tests.yml @sre-team
 
 # ==============================================================================
@@ -161,6 +171,7 @@
 /src/capacity_planning/        @scaling-team
 /src/fair_share_scheduler.rs   @scaling-team
 /src/fair_share_rate_limiter.rs @scaling-team
+/src/fair_share/               @scaling-team
 
 # ==============================================================================
 # FEDERATION & MULTI-REGION
@@ -175,6 +186,7 @@
 /src/event_processing/         @messaging-team
 /src/message_queue.rs          @messaging-team
 /src/kafka/                    @messaging-team
+/src/workflow/                 @messaging-team
 
 # ==============================================================================
 # CONFIGURATION MANAGEMENT

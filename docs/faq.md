@@ -405,14 +405,19 @@ A node transitions to `Ready` when the health endpoint confirms full sync. See [
 # .info.state is the field to inspect (returns "Joining SCP", "Synced!", ...)
 kubectl exec -n <namespace> <validator-pod> -- curl -s http://localhost:11626/info | jq -r '.info.state'
 
-# Connected peer count — the key discriminator, see below
+# /peers.authenticated_peers is the exact connected-peer field
 kubectl exec -n <namespace> <validator-pod> -- curl -s http://localhost:11626/peers | jq '.authenticated_peers | length'
 ```
 
 **When it's normal:**
 
-- Fresh deployment; peers connected (`/peers` count > 0); state advances to `Synced!` within minutes.
+- Fresh deployment: peers connected (`.authenticated_peers` count greater than
+  zero) and the node advances beyond `Joining SCP` as startup completes.
 - First boot after volume recreation or a catch-up restart.
+
+This is usually observable within a few minutes, but the repository does not
+promise a fixed startup interval. Peer availability, routing, DNS, and ledger
+catch-up can make startup longer.
 
 **When it indicates a connectivity problem:** the pod runs, `/info` keeps returning `Joining SCP`, and the peer count stays at **0**. The operator's own alerting encodes this threshold — `StellarCoreNoPeers` fires critical at 5 minutes of zero peers ([alert rules](https://github.com/OtowoOrg/Stellar-K8s/blob/main/monitoring/stellar-core-metrics.yaml)). With zero peers the node can never see a quorum, so it will sit in `Joining SCP` indefinitely. The usual cause is blocked **outbound** access to peer ports (commonly missed in firewalls, NAT gateways, and cloud security groups). Work through the [Networking Troubleshooting Guide](./troubleshooting/networking.md) — start with §6.1 "Required outbound connections from validators" and the P2P firewalling checks — then the [Testnet Peer Egress Port Requirements](./networking/testnet-egress-ports.md) (§8 symptom checklist for zero peers / `Joining SCP`) and the [Network Configuration Guide](./networking/index.md) for egress hardening, and the [Peer Discovery FAQ](#q-how-does-peer-discovery-work-in-stellar-k8s) if the peer list itself is empty.
 

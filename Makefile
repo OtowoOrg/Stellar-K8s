@@ -15,6 +15,8 @@
 #   Release:  make release-notes              # Preview GitHub release notes
 #   Release:  make bump-version               # Bump chart version (dry-run by default)
 #   Docker:   make docker-build               # Local Docker image
+#   Docs:     make docs-build                 # Build docs site (mkdocs) into site/
+#   Docs:     make docs-serve                 # Serve docs locally (mkdocs)
 #   Cleanup:  make cleanup                    # Repo scratch + obsolete-path check
 #   Clean:    make clean                      # Remove build artifacts
 #   Health:   make health                     # Full health check

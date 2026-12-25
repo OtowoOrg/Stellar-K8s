@@ -31,6 +31,9 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Check documentation navigation
+        run: python scripts/check_mkdocs_nav.py
+
       - name: Build documentation (strict)
         run: |
           mkdocs build --strict --verbose

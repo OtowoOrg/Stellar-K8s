@@ -6,6 +6,8 @@ on:
       - 'docs/**'
       - 'mkdocs.yml'
       - 'requirements.txt'
+      - 'scripts/check_mkdocs_nav.py'
+      - '.github/workflows/docs-pr-check.yml'
 
 permissions:
   contents: read

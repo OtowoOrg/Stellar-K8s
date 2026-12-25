@@ -355,6 +355,7 @@ Every pull request against `main` runs [`.github/workflows/ci.yml`](.github/work
 | `make issue-types-check` | `.github/issue-types.yml` registry matches `.github/ISSUE_TEMPLATE/` |
 | `make cost-estimate-check` | `config/cost-estimate.yaml` pricing model validation |
 | `make capacity-plan-check` | `config/capacity-planning.yaml` forecast config validation |
+| `make platform-epics-check` | Combined capacity, cost, issue form, and Flux validation |
 | `make nav-coverage` | every `mkdocs.yml` nav path exists |
 | `make docs-ci-build` | `mkdocs build --strict` |
 

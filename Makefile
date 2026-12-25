@@ -63,6 +63,7 @@
 	cost-estimate cost-estimate-check \
 	capacity-plan capacity-plan-check \
 	issue-types-check \
+	platform-epics-check \
 	check-api-contract check-api-coverage check-breaking-changes \
 	crd-benchmark \
 	compliance-test \
@@ -761,6 +762,12 @@ issue-types-check: ## Validate the first-class issue type registry (#1836)
 	@echo "→ Validating first-class issue type registry..."
 	@python3 scripts/issue_template_lint.py --registry-only
 	@echo "✓ First-class issue type registry is valid"
+
+platform-epics-check: ## Validate capacity, cost, issue types, and Flux setup (#2080-#2083)
+	$(MAKE) capacity-plan-check
+	$(MAKE) cost-estimate-check
+	$(MAKE) issue-template-lint
+	$(MAKE) flux-validate
 
 dev-setup: ## Setup dev environment
 	rustup update stable

@@ -328,6 +328,7 @@ nav:
       - Secret Management with External KMS: secret-management-kms.md
       - Database Secret Rotation: secret-rotation.md
       - Rotation Workflows: rotation-workflows.md
+      - Key Rotation Policy: key-rotation-policy.md
       - Secrets Access Control: security/secrets-access-control.md
       - mTLS Setup: mtls-guide.md
       - mTLS Certificate Rotation: security/mtls-cert-rotation.md

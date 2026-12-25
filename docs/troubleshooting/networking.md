@@ -357,6 +357,18 @@ Validators need outbound access to:
 
 > ⚠️ **Testnet note:** the SDF testnet cores listen on **`3510`** (and community testnet peers on the default `11625`). If outbound `3510`/`11625` is blocked by a firewall, NAT gateway, or cloud security group, the node sits in `Joining SCP` with **zero peers** indefinitely — the pod itself stays `Running` and looks healthy. Full guidance, verification commands, and the symptom checklist live in [Testnet Peer Egress Port Requirements](../networking/testnet-egress-ports.md).
 
+Use this troubleshooting sequence for a testnet validator that remains in
+`Joining SCP`:
+
+1. Verify pod/container health and `/info`:
+   `kubectl exec <pod> -- curl -s http://localhost:11626/info | jq -r '.info.state'`.
+2. Check `/peers.authenticated_peers | length`; the exact peer-count field is
+   available at `11626/peers`, not in `.info.state`.
+3. Test DNS and route/TCP reachability from the validator namespace.
+4. Inspect pod `NetworkPolicy`/Cilium policy and then node firewalls.
+5. Check cloud security groups, NAT gateways, SNAT, and upstream routing.
+6. Correct the narrowest missing egress rule, then recheck peer count and state.
+
 ### 6.2 Required inbound connections to validators
 
 | Source | Port | Purpose |

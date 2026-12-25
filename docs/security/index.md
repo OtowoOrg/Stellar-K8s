@@ -16,7 +16,8 @@
 | Incident response playbook | [incident-response-playbook.md](incident-response-playbook.md) | Fast containment and forensic continuity |
 | Pod Security Standards | [pss.md](pss.md) | Non-root execution, seccomp, and restricted container settings |
 | Automated dependency updates | [dependency-updates.md](dependency-updates.md) | Dependabot PR review, CI gates, and merge process |
-| Vulnerability scanning | [vulnerability-scan.md](vulnerability-scan.md) | CVE scanning for dependencies, container images, and IaC |
+| Vulnerability scanning | [vulnerability-scan.md](vulnerability-scan.md) | Scanner coverage (cargo audit, Trivy, Grype) and local `make vuln-scan` |
+| Cloud IAM role review | [iam-role-review.md](iam-role-review.md) | Least-privilege review of cloud roles and workload identities |
 
 ## Security Principles for Stellar Core Workloads
 

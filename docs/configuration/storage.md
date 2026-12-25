@@ -119,6 +119,158 @@ For the surrounding procedure see
 [Backup and Disaster Recovery Runbook](../backup-disaster-recovery-runbook.md)
 and [Volume Snapshots](../volume-snapshots.md).
 
+## Database initialization for fresh volumes
+
+Fresh persistent volumes require a one-time **database schema initialization**
+before the validator container can start for the first time. This step is
+commonly referred to as the `new-db` procedure and must be run against an
+empty `/opt/stellar/data` directory before `stellar-core run` is invoked.
+
+### When initialization is required
+
+| Scenario | Initialization required? | Notes |
+|----------|-------------------------|-------|
+| New PVC attached to a validator for the first time | **Yes** | The data directory is empty |
+| Restored from a volume snapshot (`snapshotRef.volumeSnapshotName`) | **No** | The snapshot already contains initialized schema |
+| Restored from a compressed backup (`snapshotRef.backupUrl`) | **No** | The archive includes the database files |
+| PVC reused after a previous validator deletion | **Depends** | If the volume was retained (`retentionPolicy: Retain`) and contains data, initialization is not needed |
+| Ledger data manually deleted | **Yes** | A wiped data directory requires reinitialization |
+
+### Procedure: Initialize with an init container
+
+The `stellar-core new-db` command creates the SQLite schema and writes the
+necessary file structure under `/opt/stellar/data`. The recommended
+approach is to run it as a Kubernetes init container so it completes before
+the main validator container starts.
+
+#### Example init container
+
+Add this to your `StellarNode` manifest under `spec.initContainers`:
+
+```yaml
+apiVersion: stellar.k8s.io/v1alpha1
+kind: StellarNode
+metadata:
+  name: validator
+  namespace: stellar
+spec:
+  nodeType: Validator
+  initContainers:
+    - name: init-db
+      image: stellar/stellar-core:latest
+      command:
+        - /usr/bin/stellar-core
+        - new-db
+        - --conf
+        - /config/stellar-core.cfg
+      volumeMounts:
+        - name: data
+          mountPath: /opt/stellar/data
+        - name: config
+          mountPath: /config
+          readOnly: true
+      securityContext:
+        runAsUser: 10000
+        runAsGroup: 10000
+        fsGroup: 10000
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+```
+
+The init container:
+
+1. Runs `stellar-core new-db --conf /config/stellar-core.cfg` before the main container.
+2. Writes the database schema to `/opt/stellar/data` on the mounted PVC.
+3. Exits successfully, allowing the main validator container to start.
+
+#### File ownership
+
+The `stellar-core` process inside the official container image runs as UID
+`10000`, GID `10000`. All files and directories under `/opt/stellar/data`
+must be owned by that user and group for the process to open them.
+
+The example above sets `runAsUser: 10000`, `runAsGroup: 10000`, and
+`fsGroup: 10000` in the init container's `securityContext`. The `fsGroup`
+setting ensures the PVC is mounted with group ownership `10000` and
+permissions that allow the process to write.
+
+!!! warning "Mismatched ownership causes permission errors"
+    If the data directory is populated by a different UID/GID (for example,
+    root or a backup-restore script running as a different user), the main
+    validator container will fail to open the database with a permission
+    error. Always set `fsGroup: 10000` on any container or init container
+    that writes to the validator data volume.
+
+### Procedure: Initialize with a one-off Job
+
+If you prefer not to modify the `StellarNode` spec, run a standalone `Job`
+before creating the validator:
+
+```yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: init-validator-db
+  namespace: stellar
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init
+          image: stellar/stellar-core:latest
+          command:
+            - /usr/bin/stellar-core
+            - new-db
+            - --conf
+            - /config/stellar-core.cfg
+          volumeMounts:
+            - name: data
+              mountPath: /opt/stellar/data
+            - name: config
+              mountPath: /config
+              readOnly: true
+          securityContext:
+            runAsUser: 10000
+            runAsGroup: 10000
+            fsGroup: 10000
+            allowPrivilegeEscalation: false
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: validator-data
+        - name: config
+          configMap:
+            name: validator-config
+```
+
+Wait for the Job to complete:
+
+```bash
+kubectl wait --for=condition=complete --timeout=120s job/init-validator-db -n stellar
+```
+
+Then create the `StellarNode` resource. The validator pod will start against
+an already-initialized data directory.
+
+### Failure symptom when initialization is skipped
+
+If `stellar-core run` is invoked against an uninitialized data directory,
+the process exits with an error similar to:
+
+```
+exception 'Could not open SQL ledger state database'
+  what: unable to open database file
+```
+
+or:
+
+```
+Database schema version mismatch
+```
+
+See [Troubleshooting: Database schema errors](#) for recovery steps.
+
 ## Interaction with node configuration
 
 Two consequences follow from the single-volume layout, both covered in more

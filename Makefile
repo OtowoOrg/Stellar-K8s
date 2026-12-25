@@ -279,8 +279,6 @@ bump-version: ## Validate and apply a version bump: make bump-version VERSION=x.
 	@test -n "$(VERSION)" || { echo "usage: make bump-version VERSION=x.y.z"; exit 1; }
 	@python3 scripts/semver_gate.py "$(VERSION)"
 	@bash scripts/bump-chart-version.sh "$(VERSION)"
-=======
-
 # ── Manifest validation & drift ───────────────────────────────────────────────
 
 validate-yaml: ## Repository-wide schema validation for YAML manifests (#1044)

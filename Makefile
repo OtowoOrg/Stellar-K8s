@@ -37,7 +37,7 @@
 	install-crd apply-samples crd-gen regenerate completions completions-bash completions-zsh completions-fish \
 	helm-lint helm-unittest helm-upgrade-test link-check link-check-all changelog \
 	generate-api-docs check-api-docs generate-openapi-spec check-openapi-spec docs-lint \
-	docs-build docs-serve docs-ci-build nav-coverage link-integrity link-integrity-full security-review \
+	docs-build docs-serve docs-ci-build nav-coverage link-integrity link-integrity-full security-review rbac-audit \
 	third-party-licenses check-third-party-licenses \
 	benchmark benchmark-webhook benchmark-all \
 	benchmark-crd benchmark-helm benchmark-api benchmark-reconciliation \
@@ -60,9 +60,11 @@
 	argocd-sync \
 	federation-secrets-sync \
 	flux-sync flux-validate \
+	policy-sync \
 	cost-estimate cost-estimate-check \
 	capacity-plan capacity-plan-check \
 	issue-types-check \
+	platform-epics-check \
 	check-api-contract check-api-coverage check-breaking-changes \
 	crd-benchmark \
 	compliance-test \
@@ -115,6 +117,7 @@ help: ## Show this help
 	@echo '  make tag-release TAG=vX.Y.Z      Create an annotated release tag [PUSH=1] [DRY_RUN=1]'
 	@echo '  make tag-chart                   Create chart tag chart-vX.Y.Z from Chart.yaml [PUSH=1] [DRY_RUN=1]'
 	@echo '  make security-review             Run secret scan, Trivy filesystem scan and RBAC audit'
+	@echo '  make rbac-audit                  Run RBAC least-privilege audit (needs kubectl + cluster; see docs/security/rbac-hardening.md)'
 	@echo ''
 	@echo 'Workflows:'
 	@echo '  make quickstart                  End-to-end local quickstart (kind cluster)'
@@ -570,6 +573,10 @@ security-review: ## Run the full security review gate (secret scan + Trivy fs + 
 	@echo ""
 	@echo "✓ Security review complete"
 
+rbac-audit: ## Audit RBAC least-privilege profile against a live cluster (examples/security/audit-rbac.sh)
+	@echo "→ Running RBAC audit..."
+	@bash examples/security/audit-rbac.sh
+
 # ── Kubernetes ────────────────────────────────────────────────────────────────
 
 install-crd: ## Install CRDs
@@ -716,6 +723,13 @@ flux-validate: ## Render and validate the Flux manifests under examples/flux (#1
 	fi
 	@echo "✓ Flux manifests validated"
 
+# ── Policy sync: apply the Kyverno policy suite (policy/kyverno-policies.yaml) ─
+
+policy-sync: ## Apply the Kyverno policy suite to the current cluster (DRY_RUN=1 runs a client-side dry run)
+	@command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required to sync policies"; exit 1; }
+	@test -f policy/kyverno-policies.yaml || { echo "missing policy/kyverno-policies.yaml"; exit 1; }
+	kubectl apply -f policy/kyverno-policies.yaml $(if $(filter 1 true,$(DRY_RUN)),--dry-run=client,)
+
 # ── Issue #1834: cost estimate ───────────────────────────────────────────────
 
 cost-estimate: ## Print the monthly cost estimate for the configured profiles (#1834)
@@ -744,6 +758,12 @@ issue-types-check: ## Validate the first-class issue type registry (#1836)
 	@echo "→ Validating first-class issue type registry..."
 	@python3 scripts/issue_template_lint.py --registry-only
 	@echo "✓ First-class issue type registry is valid"
+
+platform-epics-check: ## Validate capacity, cost, issue types, and Flux setup (#2080-#2083)
+	$(MAKE) capacity-plan-check
+	$(MAKE) cost-estimate-check
+	$(MAKE) issue-template-lint
+	$(MAKE) flux-validate
 
 dev-setup: ## Setup dev environment
 	rustup update stable

@@ -128,13 +128,9 @@ worth stating plainly because a validator that appears to be logging to disk is,
 by default, not writing a log file at all — see [Log output and
 rotation](#log-output-and-rotation).
 
-| Aspect | Value |
-| --- | --- |
-| Key | `LOG_FILE_PATH` |
-| Set by operator | No — supply it yourself |
-| Operator default | None; the `stellar-core` image default applies |
-| Recommended value | `/opt/stellar/data/log/stellar-core.log` |
-| Writable only under | `/opt/stellar/data` (the PVC mount), or a volume you add |
+| Configuration key | Purpose | Actual default | Configurable | Resulting location |
+| --- | --- | --- | --- | --- |
+| `LOG_FILE_PATH` | Stellar Core append-only log file | Not set by the operator | Yes, as a root key in `spec.validatorConfig.quorumSet` | No file unless the key is configured; a recommended persistent location is `/opt/stellar/data/log/stellar-core.log` |
 
 Because the root filesystem is read-only, a `LOG_FILE_PATH` pointing anywhere
 outside a writable volume — `/var/log/stellar-core.log`, for example — makes
@@ -146,13 +142,9 @@ Unlike `LOG_FILE_PATH`, the operator **does** set `BUCKET_DIR_PATH` — but in
 `captive-core.cfg` (Soroban RPC and Horizon ingestion), not in
 `stellar-core.cfg`, and with a default that is **not** on the persistent volume.
 
-| Aspect | Value |
-| --- | --- |
-| Key | `BUCKET_DIR_PATH` |
-| Set by operator | Yes, in `captive-core.cfg` |
-| Operator default | `/var/lib/stellar/buckets` |
-| Override | The captive-core config's `bucketDirPath` field |
-| Writable only under | `/data` (the PVC mount) for Horizon and SorobanRpc |
+| Configuration key | Purpose | Actual default | Configurable | Resulting location |
+| --- | --- | --- | --- | --- |
+| `BUCKET_DIR_PATH` | Captive Core BucketList directory | `/var/lib/stellar/buckets` | Yes, through `sorobanConfig.captiveCoreStructuredConfig.bucketDirPath` or the deprecated free-form captive-core setting | Default is outside `/data`; it is not persistent. Configure `/data/buckets` for a Horizon/Soroban RPC PVC-backed location |
 
 !!! warning "The captive-core defaults are outside the writable volume"
 
@@ -208,6 +200,17 @@ spec:
     # operator-generated entry of the same name.
     - name: MY_TUNABLE
       value: "on"
+```
+
+For captive Core, the verified operator default is
+`BUCKET_DIR_PATH="/var/lib/stellar/buckets"` and the persistent
+configuration is:
+
+```toml
+# captive-core.cfg
+DATABASE="sqlite3:///data/captive-core/stellar.db"
+BUCKET_DIR_PATH="/data/buckets"
+TMP_DIR_PATH="/data/tmp"
 ```
 
 Notes on this pattern:

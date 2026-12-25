@@ -36,7 +36,7 @@
 	install-crd apply-samples crd-gen regenerate completions completions-bash completions-zsh completions-fish \
 	helm-lint helm-unittest helm-upgrade-test link-check link-check-all changelog \
 	generate-api-docs check-api-docs generate-openapi-spec check-openapi-spec docs-lint \
-	docs-build docs-serve docs-ci-build nav-coverage link-integrity link-integrity-full security-review \
+	docs-build docs-serve docs-ci-build nav-coverage link-integrity link-integrity-full security-review rbac-audit \
 	third-party-licenses check-third-party-licenses \
 	benchmark benchmark-webhook benchmark-all \
 	benchmark-crd benchmark-helm benchmark-api benchmark-reconciliation \
@@ -115,6 +115,7 @@ help: ## Show this help
 	@echo '  make tag-release TAG=vX.Y.Z      Create an annotated release tag [PUSH=1] [DRY_RUN=1]'
 	@echo '  make tag-chart                   Create chart tag chart-vX.Y.Z from Chart.yaml [PUSH=1] [DRY_RUN=1]'
 	@echo '  make security-review             Run secret scan, Trivy filesystem scan and RBAC audit'
+	@echo '  make rbac-audit                  Run RBAC least-privilege audit (needs kubectl + cluster; see docs/security/rbac-hardening.md)'
 	@echo ''
 	@echo 'Workflows:'
 	@echo '  make quickstart                  End-to-end local quickstart (kind cluster)'
@@ -583,6 +584,10 @@ security-review: ## Run the full security review gate (secret scan + Trivy fs + 
 	@bash examples/security/audit-rbac.sh
 	@echo ""
 	@echo "✓ Security review complete"
+
+rbac-audit: ## Audit RBAC least-privilege profile against a live cluster (examples/security/audit-rbac.sh)
+	@echo "→ Running RBAC audit..."
+	@bash examples/security/audit-rbac.sh
 
 # ── Kubernetes ────────────────────────────────────────────────────────────────
 

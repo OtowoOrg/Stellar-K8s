@@ -2,7 +2,7 @@
 
 This guide collects reusable Kubernetes `NetworkPolicy` templates for the most common Stellar security scenarios. The templates are intentionally small and composable so you can adapt them to validator namespaces, API namespaces, and shared services without rewriting the policy model each time.
 
-Use these templates together with the [Network Isolation Guide](./network-isolation.md) and the generated per-node policies from the operator.
+Use these templates together with the [Network Isolation Guide](./network-isolation.md) and the generated per-node policies from the operator. To roll out changes to existing policies safely, see [Updating Network Policies](./network-policy-update-guide.md).
 
 ## 1. Validator Isolation
 

@@ -308,6 +308,7 @@ nav:
     - Production Security Hardening: production-security-hardening.md
     - CIS Kubernetes Hardening: security/cis-kubernetes-hardening.md
     - RBAC Hardening: security/rbac-hardening.md
+    - Periodic Access Review: security/access-review.md
     - Cloud IAM Role Review: security/iam-role-review.md
     - Incident Response Playbook: security/incident-response-playbook.md
     - P2P Threat Detection Firewall: p2p-firewall.md

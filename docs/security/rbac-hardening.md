@@ -229,6 +229,8 @@ bash examples/security/audit-rbac.sh
 
 A clean gate means the primary reconciliation succeeds, the stock background watches do not emit RBAC errors, restricted PSS accepts compliant node pods and rejects privileged pods, and high-risk permissions remain denied.
 
+For the recurring review of bindings, repository access and secret access that keeps this profile current, see [Periodic Access Review](access-review.md).
+
 ## Security-review rejection criteria
 
 Reject the profile if it introduces RBAC wildcards; Secret write verbs in the baseline; RBAC role/binding writes; namespace creation; cross-namespace Secret reads; `pods/exec`, `pods/attach`, or `serviceaccounts/token`; unrestricted Namespace patching; cluster-wide workload writes merely to silence optional workers; or weaker node-workload PSS without an explicit break-glass decision.

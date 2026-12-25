@@ -1,8 +1,9 @@
 name: Argo CD Sync
 
-# Issue #2104: guard the `make argocd-sync` target and its golden-path docs.
-# No cluster is needed: the job checks the target refuses to run without an
-# explicit APP and that the documented example manifests parse.
+# Issue #2104 / #2079: guard the `make argocd-sync` target and its golden-path docs.
+# No cluster is needed: the job checks that the target refuses to run without an
+# explicit APP, that DRY_RUN=1 prints the sync, wait and status commands without
+# contacting Argo CD, and that the offline script tests pass.
 
 on:
   push:
@@ -10,12 +11,16 @@ on:
     paths:
       - 'docs/gitops/argocd.md'
       - 'Makefile'
+      - 'scripts/argocd-sync.sh'
+      - 'scripts/tests/argocd-sync-test.sh'
       - '.github/workflows/argocd-sync.yml'
   pull_request:
     branches: [main]
     paths:
       - 'docs/gitops/argocd.md'
       - 'Makefile'
+      - 'scripts/argocd-sync.sh'
+      - 'scripts/tests/argocd-sync-test.sh'
       - '.github/workflows/argocd-sync.yml'
   workflow_dispatch:
 
@@ -39,6 +44,26 @@ jobs:
             echo "::error::make argocd-sync must fail without APP=<application>"
             exit 1
           fi
+
+      - name: Target refuses an unsafe APP name
+        run: |
+          set -euo pipefail
+          if make argocd-sync APP='bad;name' DRY_RUN=1; then
+            echo "::error::make argocd-sync must reject APP names with shell characters"
+            exit 1
+          fi
+
+      - name: Dry run prints the sync, wait and status commands
+        run: |
+          set -euo pipefail
+          out="$(make argocd-sync APP=stellar-k8s-gitops-v1 DRY_RUN=1)"
+          echo "$out"
+          grep -q 'argocd app sync stellar-k8s-gitops-v1' <<< "$out"
+          grep -q 'argocd app wait stellar-k8s-gitops-v1 --sync --health --timeout 300' <<< "$out"
+          grep -q 'argocd app get stellar-k8s-gitops-v1' <<< "$out"
+
+      - name: Offline script tests
+        run: bash scripts/tests/argocd-sync-test.sh
 
       - name: Target is documented
         run: |

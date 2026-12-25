@@ -64,6 +64,13 @@ kubectl apply -f policy/kyverno-policies.yaml
 kubectl get clusterpolicies | grep stellar
 ```
 
+To re-sync the same suite from the repository, use the Makefile target (requires `kubectl` and a Kyverno install):
+
+```bash
+make policy-sync               # apply policy/kyverno-policies.yaml to the current cluster
+make policy-sync DRY_RUN=1     # client-side dry run, no changes made
+```
+
 ### Step 3: Verify Policy Installation
 
 ```bash

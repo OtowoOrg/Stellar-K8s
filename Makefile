@@ -36,7 +36,7 @@
 	install-crd apply-samples crd-gen regenerate completions completions-bash completions-zsh completions-fish \
 	helm-lint helm-unittest helm-upgrade-test link-check link-check-all changelog \
 	generate-api-docs check-api-docs generate-openapi-spec check-openapi-spec docs-lint \
-	docs-build docs-serve docs-ci-build nav-coverage link-integrity link-integrity-full security-review \
+	docs-build docs-serve docs-ci-build nav-coverage link-integrity link-integrity-full security-review rbac-audit \
 	third-party-licenses check-third-party-licenses \
 	benchmark benchmark-webhook benchmark-all \
 	benchmark-crd benchmark-helm benchmark-api benchmark-reconciliation \
@@ -59,6 +59,7 @@
 	argocd-sync \
 	federation-secrets-sync \
 	flux-sync flux-validate \
+	policy-sync \
 	cost-estimate cost-estimate-check \
 	capacity-plan capacity-plan-check \
 	issue-types-check \
@@ -114,6 +115,7 @@ help: ## Show this help
 	@echo '  make tag-release TAG=vX.Y.Z      Create an annotated release tag [PUSH=1] [DRY_RUN=1]'
 	@echo '  make tag-chart                   Create chart tag chart-vX.Y.Z from Chart.yaml [PUSH=1] [DRY_RUN=1]'
 	@echo '  make security-review             Run secret scan, Trivy filesystem scan and RBAC audit'
+	@echo '  make rbac-audit                  Run RBAC least-privilege audit (needs kubectl + cluster; see docs/security/rbac-hardening.md)'
 	@echo ''
 	@echo 'Workflows:'
 	@echo '  make quickstart                  End-to-end local quickstart (kind cluster)'
@@ -278,8 +280,6 @@ bump-version: ## Validate and apply a version bump: make bump-version VERSION=x.
 	@test -n "$(VERSION)" || { echo "usage: make bump-version VERSION=x.y.z"; exit 1; }
 	@python3 scripts/semver_gate.py "$(VERSION)"
 	@bash scripts/bump-chart-version.sh "$(VERSION)"
-=======
-
 # ── Manifest validation & drift ───────────────────────────────────────────────
 
 validate-yaml: ## Repository-wide schema validation for YAML manifests (#1044)
@@ -585,6 +585,10 @@ security-review: ## Run the full security review gate (secret scan + Trivy fs + 
 	@echo ""
 	@echo "✓ Security review complete"
 
+rbac-audit: ## Audit RBAC least-privilege profile against a live cluster (examples/security/audit-rbac.sh)
+	@echo "→ Running RBAC audit..."
+	@bash examples/security/audit-rbac.sh
+
 # ── Kubernetes ────────────────────────────────────────────────────────────────
 
 install-crd: ## Install CRDs
@@ -721,6 +725,13 @@ flux-validate: ## Render and validate the Flux manifests under examples/flux (#1
 		echo "• flux CLI not installed - skipped 'flux build' (see docs/gitops/flux.md)"; \
 	fi
 	@echo "✓ Flux manifests validated"
+
+# ── Policy sync: apply the Kyverno policy suite (policy/kyverno-policies.yaml) ─
+
+policy-sync: ## Apply the Kyverno policy suite to the current cluster (DRY_RUN=1 runs a client-side dry run)
+	@command -v kubectl >/dev/null 2>&1 || { echo "kubectl is required to sync policies"; exit 1; }
+	@test -f policy/kyverno-policies.yaml || { echo "missing policy/kyverno-policies.yaml"; exit 1; }
+	kubectl apply -f policy/kyverno-policies.yaml $(if $(filter 1 true,$(DRY_RUN)),--dry-run=client,)
 
 # ── Issue #1834: cost estimate ───────────────────────────────────────────────
 

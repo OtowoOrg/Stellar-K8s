@@ -61,7 +61,7 @@ publishes the generated notes as the GitHub release body. Do not edit
 the published notes by hand — fix the commit or PR title and re-run the
 workflow instead.
 
-See [Releasing](../releasing.md) for the full tagging and release
+See [Releasing](../release-process.md) for the full tagging and release
 process, and [Contributing](index.md) for commit and PR title
 conventions that feed into the generated notes.
 ## Repository hardening
